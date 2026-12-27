@@ -1,0 +1,19 @@
+{
+  "shader": [
+    "implementations/wgsl/tonemap.wgsl (shipped functions)",
+    "+ appended compute entry in benchmark/runners/gpu_runner.py"
+  ],
+  "operators": [
+    "reinhard",
+    "reinhard_ext",
+    "aces_hill",
+    "aces_narkowicz",
+    "uncharted2"
+  ],
+  "exposures": [
+    0.5,
+    1.0,
+    2.0
+  ],
+  "white_point": 4.0
+}

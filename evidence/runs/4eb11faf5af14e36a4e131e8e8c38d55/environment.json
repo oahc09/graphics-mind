@@ -1,0 +1,12 @@
+{
+  "timestamp": "2026-12-27T00:58:47",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.14.4",
+  "numpy": "2.5.5",
+  "wgpu": "0.33.0",
+  "cpu": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+  "gpu_runner": "benchmark/runners/gpu_runner.py",
+  "required_features": [
+    "timestamp-query"
+  ]
+}

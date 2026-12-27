@@ -1,0 +1,1 @@
+{"failed": 0, "runs": [{"key": "LAB-020", "run_id": "5cffd088f2e6481983adc2caf11c2358", "status": "passed"}, {"key": "LAB-16", "run_id": "5823571d9c2b4b709d583034e246d7bc", "status": "passed"}, {"key": "LAB-20", "run_id": "f2f46bb166cc449580a799d75afe9b35", "status": "passed"}], "runtime": "cd5f70a1e77193a249c0fc48ea4a710fc4a03184ae321c83776a20626072cb65"}

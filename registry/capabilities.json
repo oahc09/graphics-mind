@@ -1,0 +1,156 @@
+{
+  "gif": {
+    "algorithm": [
+      "replacement",
+      "algorithm search --source gif / explain / compare",
+      "按算法及分类检索、读取原文、使用原始 ID 比较"
+    ],
+    "benchmark": [
+      "replacement",
+      "benchmark list/run/compare [--gpu]",
+      "CPU 场景与五项 WGSL 硬件基准可独立复跑、校验和同条件比较，未覆盖移动端"
+    ],
+    "decision": [
+      "replacement",
+      "decision evaluate/audit",
+      "从索引复算场景约束、候选分值和降级，批量对照原始案例"
+    ],
+    "diagnose": [
+      "replacement",
+      "diagnose --symptom / --id",
+      "保留 GIF 症状评分和编号查询，位置参数默认联合诊断"
+    ],
+    "engine": [
+      "replacement",
+      "engine inspect/compare",
+      "档案对照与算法交集、差集，保留来源和局限"
+    ],
+    "graph": [
+      "replacement",
+      "graph trace",
+      "支持按深度、关系类型和方向展开两库节点"
+    ],
+    "index": [
+      "replacement",
+      "index rebuild",
+      "重建本地 SQLite，不写回旧图谱"
+    ],
+    "knowledge": [
+      "replacement",
+      "knowledge validate / knowledge audit / audit",
+      "在临时目录复用 GIF 原规则校验活动版本，核对结构、引用、实验、历史测量及证据等级"
+    ],
+    "lab": [
+      "replacement",
+      "lab list/run/compare",
+      "按独立运行批次归档 CPU 实验"
+    ],
+    "report": [
+      "replacement",
+      "report generate",
+      "按活动版本生成知识与引擎文档、来源许可索引和图谱摘要，独立打包"
+    ],
+    "research": [
+      "replacement",
+      "research list/status/plan/run",
+      "按优先级筛选任务，建库时核对证据摘要，保留历史与 CPU 原型"
+    ],
+    "shader": [
+      "replacement",
+      "shader search",
+      "按 ID、标题、摘要、算法或路径检索着色器档案及实现摘要"
+    ],
+    "source": [
+      "replacement",
+      "source search/verify / source verify --online --only",
+      "默认本地核对，开发工作区可按 GIF 分组或 ID 联网复核，单独保存证据"
+    ],
+    "theory": [
+      "replacement",
+      "library search --kind theory",
+      "查询理论原文和知识关系"
+    ],
+    "visual": [
+      "replacement",
+      "visual analyze",
+      "按编号、效果名或中英文别名查询感知特征、材质、光照与评价依据"
+    ]
+  },
+  "gkd": {
+    "algorithm": [
+      "replacement",
+      "algorithm search/candidates/compare",
+      "按实现符号检索、比较规则候选，另保留跨库主题比较"
+    ],
+    "assist": [
+      "replacement",
+      "assist / skill build",
+      "九类意图路由与证据，支持显式意图、跨库主题和只读离线查询"
+    ],
+    "audit": [
+      "replacement",
+      "audit coverage / source verify / validate",
+      "复算上游五项覆盖率，核对作业和测试引用、登记来源及图谱，不自动复跑上游测试"
+    ],
+    "benchmark": [
+      "replacement",
+      "benchmark run/compare",
+      "运行 CPU 基准并保存独立证据"
+    ],
+    "capability": [
+      "replacement",
+      "capability run / pipeline run --only capability",
+      "原题库离线模板对照、逐题评分与路由命中，不含外部模型测试"
+    ],
+    "course": [
+      "replacement",
+      "course list/get/status/coverage",
+      "按当前索引复算各课程覆盖，单列上游历史加权分"
+    ],
+    "diagnose": [
+      "replacement",
+      "diagnose",
+      "按症状返回候选原因及排查建议，保留缺失引用"
+    ],
+    "evolution": [
+      "replacement",
+      "evolution / domain / review",
+      "保留原始版本基线，候选去重、证据检查、独立审核、晋升、过期检测和祖先回退；已接管条目按领域修订"
+    ],
+    "extension": [
+      "replacement",
+      "extension status/run",
+      "五项 CPU 扩展可独立复跑，核对历史指标和图像，移动端数据为解析模型"
+    ],
+    "knowledge": [
+      "replacement",
+      "knowledge get/search/dependencies",
+      "按课程、领域和等级过滤 GKU，按深度展开先修依赖"
+    ],
+    "lab": [
+      "replacement",
+      "lab run/compare",
+      "CPU 参考运行与历史对照"
+    ],
+    "pipeline": [
+      "replacement",
+      "pipeline tasks/status/run",
+      "本地任务依赖、断点恢复和产物复核，旧项目专属检查和人工审核不自动签收"
+    ],
+    "recommend": [
+      "replacement",
+      "recommend",
+      "按任务和设备约束推荐，未校准设备不估算毫秒"
+    ],
+    "report": [
+      "replacement",
+      "report generate",
+      "重算本地迁移、来源与能力检查，生成 Markdown 和 JSON，单列原验收清单及环境限制"
+    ],
+    "test": [
+      "replacement",
+      "unittest / tests/verify_workspace.py",
+      "验证新核心和独立交付，不声称复跑旧测试套件"
+    ]
+  }
+}

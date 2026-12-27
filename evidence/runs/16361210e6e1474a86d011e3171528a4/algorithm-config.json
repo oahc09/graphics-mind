@@ -1,0 +1,15 @@
+{
+  "shader": "implementations/wgsl/kawase_blur.wgsl (unmodified, render pipeline vs_main/fs_main)",
+  "passes": [
+    {
+      "mode": 0,
+      "offset_texels": 1.0
+    },
+    {
+      "mode": 1,
+      "offset_texels": 1.0
+    }
+  ],
+  "texture_format": "rgba8unorm",
+  "sampler": "linear, clamp-to-edge"
+}

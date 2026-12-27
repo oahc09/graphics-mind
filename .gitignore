@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.local/
+reports/inventory.json
+reports/assets.json
+dist/

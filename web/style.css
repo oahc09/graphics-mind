@@ -1,0 +1,45 @@
+*{box-sizing:border-box}
+:root{--ink:#182f36;--quiet:#53696b;--line:#d3dcd8;--accent:#b83b1a;--paper:#f6f7f2}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.7 "Microsoft YaHei","PingFang SC",sans-serif}
+a{color:inherit;text-decoration:none}a:hover,summary:hover{color:var(--accent)}
+header{border-bottom:1px solid var(--line);background:white}
+.bar,.layout{width:min(1240px,94%);margin:auto;display:flex;align-items:center;gap:44px}
+.bar{min-height:78px}
+.logo{display:flex;align-items:center;gap:11px;font:bold 24px Georgia;letter-spacing:-1px}
+nav{display:flex;gap:32px}nav a{padding:25px 0 22px;border-bottom:3px solid transparent;font-weight:bold}
+nav .active{border-color:#f35c36;color:var(--accent)}
+#version,small,.cap,code{font:13px/1.6 Consolas,"Microsoft YaHei",monospace;color:var(--quiet)}
+#version{margin-left:auto}#version:before{content:"";display:inline-block;border-radius:50%;width:8px;height:8px;background:#298369;margin-right:9px}
+.layout{align-items:stretch}aside{width:235px;flex:none;padding:36px 26px 36px 0;border-right:1px solid var(--line)}
+form{display:flex;align-items:center;gap:6px}input,button{font:inherit;color:inherit;border:1px solid var(--line);padding:9px 12px;border-radius:6px;min-width:0}
+input{flex:1}button{background:var(--ink);color:white;cursor:pointer}
+#find{background:white;border:1px solid var(--line);border-radius:6px}
+#find input,#find button{border:none;background:none;color:var(--ink)}#find button{font:27px Georgia;padding:4px 10px}
+h3{margin:26px 0 8px;font-size:14px;color:var(--quiet)}
+#topics a{display:flex;gap:10px;padding:9px 10px;align-items:center;border-radius:5px}
+#topics b{font:700 16px Consolas;width:47px}
+#topics a.active{background:#fae4d8;color:#9c3217}
+#health{margin-top:30px;border-top:1px solid var(--line);padding-top:17px;color:var(--quiet);font-size:13px}
+main{padding:36px 0 80px;min-width:0;flex:1;overflow-wrap:anywhere;outline:none}
+.cap{letter-spacing:1.3px;text-transform:uppercase;font-weight:bold;color:var(--accent)}
+h1,h2,p{margin:0}h1{font-size:31px;line-height:1.3;margin:13px 0 18px;letter-spacing:-1px}h2{margin:28px 0 12px;font-size:19px}
+.hero{display:grid;grid-template-columns:1.35fr 1fr;gap:28px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:26px}
+.hero h1{font:700 60px/1 Georgia;letter-spacing:-3px;margin:14px 0 8px}
+.hero h1 span{display:block;font:600 21px/1.6 "Microsoft YaHei",sans-serif;letter-spacing:0}
+.hero p{color:#374f54}.figure{background:#19353d;border-radius:8px;overflow:hidden}.figure svg{display:block;width:100%}
+.tag{border:1px solid var(--line);border-radius:4px;color:var(--quiet);padding:3px 7px;font-size:12px;margin-left:10px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.row>a{font-size:14px;color:var(--accent);margin-top:15px}
+.cards,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card,.item,details{border:1px solid var(--line);background:white;border-radius:7px;padding:15px 18px}
+a.card:hover,.item:hover{border-color:#ad603f}
+.card strong{display:block;margin:5px 0;font-size:16px}
+.item{display:block;margin-top:8px}.item small,.card small{display:block}
+.item b,.card b{float:right;color:var(--accent)}
+details{margin-top:10px}summary{cursor:pointer;font-weight:bold}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.7 Consolas,"Microsoft YaHei",monospace}
+ul{margin:10px 0;padding-left:20px}img{display:block;max-width:100%;margin:14px auto}
+label{margin-right:13px;white-space:nowrap}input[type=checkbox]{accent-color:var(--accent)}
+#compare{flex-wrap:wrap}.notice{color:#87401c;background:#ffe9d9;padding:10px 14px;margin:12px 0}
+@media(max-width:980px){.layout,.bar{gap:20px}aside{width:190px;padding-right:12px}nav{gap:16px}.hero{grid-template-columns:1fr}.figure{max-width:430px}#version{display:none}}
+@media(max-width:740px){.bar,.layout{display:block;width:91%}.logo{padding-top:14px;font-size:22px}nav{justify-content:space-between;gap:0;font-size:14px}nav a{padding:12px 0 9px}aside{width:100%;border:none;padding:15px 0 0}#topics{display:flex;justify-content:space-between;margin-top:10px}#topics a{padding:6px}#topics b{width:auto;font-size:14px}#topics h3,#topics small,#health{display:none}main{padding-top:20px}.cards,.grid{grid-template-columns:1fr}.hero h1{font-size:48px}.hero{gap:18px}.row{flex-wrap:wrap;gap:0}.row>a{margin-top:0}.figure{margin:auto;width:100%}}

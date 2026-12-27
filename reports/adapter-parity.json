@@ -1,0 +1,265 @@
+{
+  "version": "3602aeb01f76aa55f5ff3bedea42b1c247a5dbf8b13e18c7f5f1fd855e7f4a75",
+  "planner": "78fcc27f0840f2f37d24510406fbdfc01205e8c905e6a3895b6ad5f77df03fc7",
+  "device": "mobile",
+  "quality": "balanced",
+  "results": [
+    {
+      "engine": "mage",
+      "task": "AT-01",
+      "rule": "DEC-008",
+      "api": "gles3",
+      "passes": [
+        "SH9 漫反射辐照度",
+        "预过滤 IBL split-sum"
+      ],
+      "original_cli_equal": true,
+      "prior_report_equal": true,
+      "engine_executed": false
+    },
+    {
+      "engine": "mage",
+      "task": "AT-02",
+      "rule": "DEC-002",
+      "api": "gles3",
+      "passes": [
+        "VSSM 2-cascade",
+        "2-cascade CSM + 4-tap PCF (1024)"
+      ],
+      "original_cli_equal": true,
+      "prior_report_equal": true,
+      "engine_executed": false
+    },
+    {
+      "engine": "mage",
+      "task": "AT-03",
+      "rule": "DEC-003",
+      "api": "gles3",
+      "passes": [
+        "GGX + split-sum IBL",
+        "Cook-Torrance GGX direct only"
+      ],
+      "original_cli_equal": true,
+      "prior_report_equal": false,
+      "engine_executed": false
+    },
+    {
+      "engine": "mage",
+      "task": "AT-04",
+      "rule": "DEC-004",
+      "api": "gles3",
+      "passes": [
+        "屏幕空间折射 + mip 模糊",
+        "Cubemap 折射 + Fresnel"
+      ],
+      "original_cli_equal": true,
+      "prior_report_equal": true,
+      "engine_executed": false
+    },
+    {
+      "engine": "mage",
+      "task": "AT-05",
+      "rule": "DEC-015",
+      "api": "gles3",
+      "passes": [
+        "SDF ray marching + CSG shading",
+        "Subdivision surface + QEM LOD chain"
+      ],
+      "original_cli_equal": true,
+      "prior_report_equal": true,
+      "engine_executed": false
+    },
+    {
+      "engine": "mage",
+      "task": "AT-06",
+      "rule": "DEC-010",
+      "api": "gles3",
+      "passes": [
+        "PBD/XPBD 距离约束",
+        "显式/半隐式质点弹簧"
+      ],
+      "original_cli_equal": true,
+      "prior_report_equal": true,
+      "engine_executed": false
+    },
+    {
+      "engine": "mage",
+      "task": "AT-07",
+      "rule": "DEC-011",
+      "api": "gles3",
+      "passes": [
+        "Stable Fluids 2D 欧拉网格"
+      ],
+      "original_cli_equal": true,
+      "prior_report_equal": false,
+      "engine_executed": false
+    },
+    {
+      "engine": "mage",
+      "task": "AT-08",
+      "rule": "DEC-005",
+      "api": "gles3",
+      "passes": [
+        "TAA (jitter + reprojection + clamp)",
+        "MSAA 4x"
+      ],
+      "original_cli_equal": true,
+      "prior_report_equal": true,
+      "engine_executed": false
+    },
+    {
+      "engine": "mage",
+      "task": "AT-09",
+      "rule": "DEC-009",
+      "api": "gles3",
+      "passes": [
+        "QEM 边折叠 (Hausdorff 验证)",
+        "顶点聚类"
+      ],
+      "original_cli_equal": true,
+      "prior_report_equal": true,
+      "engine_executed": false
+    },
+    {
+      "engine": "mage",
+      "task": "AT-10",
+      "rule": "DEC-017",
+      "api": "gles3",
+      "passes": [
+        "ASTC/ETC2 texture compression selection",
+        "Load/Store op budget + FP16 variable precision"
+      ],
+      "original_cli_equal": true,
+      "prior_report_equal": false,
+      "engine_executed": false
+    },
+    {
+      "engine": "cocosairjs",
+      "task": "AT-01",
+      "rule": "DEC-008",
+      "api": "webgl2",
+      "passes": [
+        "SH9 漫反射辐照度",
+        "预过滤 IBL split-sum"
+      ],
+      "original_cli_equal": true,
+      "prior_report_equal": true,
+      "engine_executed": false
+    },
+    {
+      "engine": "cocosairjs",
+      "task": "AT-02",
+      "rule": "DEC-002",
+      "api": "webgl2",
+      "passes": [
+        "VSSM 2-cascade",
+        "2-cascade CSM + 4-tap PCF (1024)"
+      ],
+      "original_cli_equal": true,
+      "prior_report_equal": true,
+      "engine_executed": false
+    },
+    {
+      "engine": "cocosairjs",
+      "task": "AT-03",
+      "rule": "DEC-003",
+      "api": "webgl2",
+      "passes": [
+        "GGX + split-sum IBL",
+        "Cook-Torrance GGX direct only"
+      ],
+      "original_cli_equal": true,
+      "prior_report_equal": false,
+      "engine_executed": false
+    },
+    {
+      "engine": "cocosairjs",
+      "task": "AT-04",
+      "rule": "DEC-004",
+      "api": "webgl2",
+      "passes": [
+        "屏幕空间折射 + mip 模糊",
+        "Cubemap 折射 + Fresnel"
+      ],
+      "original_cli_equal": true,
+      "prior_report_equal": true,
+      "engine_executed": false
+    },
+    {
+      "engine": "cocosairjs",
+      "task": "AT-05",
+      "rule": "DEC-015",
+      "api": "webgl2",
+      "passes": [
+        "SDF ray marching + CSG shading",
+        "Subdivision surface + QEM LOD chain"
+      ],
+      "original_cli_equal": true,
+      "prior_report_equal": true,
+      "engine_executed": false
+    },
+    {
+      "engine": "cocosairjs",
+      "task": "AT-06",
+      "rule": "DEC-010",
+      "api": "webgl2",
+      "passes": [
+        "PBD/XPBD 距离约束",
+        "显式/半隐式质点弹簧"
+      ],
+      "original_cli_equal": true,
+      "prior_report_equal": true,
+      "engine_executed": false
+    },
+    {
+      "engine": "cocosairjs",
+      "task": "AT-07",
+      "rule": "DEC-011",
+      "api": "webgl2",
+      "passes": [
+        "Stable Fluids 2D 欧拉网格"
+      ],
+      "original_cli_equal": true,
+      "prior_report_equal": false,
+      "engine_executed": false
+    },
+    {
+      "engine": "cocosairjs",
+      "task": "AT-08",
+      "rule": "DEC-005",
+      "api": "webgl2",
+      "passes": [
+        "TAA (jitter + reprojection + clamp)",
+        "MSAA 4x"
+      ],
+      "original_cli_equal": true,
+      "prior_report_equal": true,
+      "engine_executed": false
+    },
+    {
+      "engine": "cocosairjs",
+      "task": "AT-09",
+      "rule": "DEC-009",
+      "api": "webgl2",
+      "passes": [
+        "QEM 边折叠 (Hausdorff 验证)",
+        "顶点聚类"
+      ],
+      "original_cli_equal": true,
+      "prior_report_equal": true,
+      "engine_executed": false
+    },
+    {
+      "engine": "cocosairjs",
+      "task": "AT-10",
+      "rule": "DEC-017",
+      "api": "webgl2",
+      "passes": [
+        "Variable Rate Shading / foveated rendering"
+      ],
+      "original_cli_equal": true,
+      "prior_report_equal": false,
+      "engine_executed": false
+    }
+  ]
+}

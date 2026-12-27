@@ -1,0 +1,12 @@
+# Preserve exact bytes for version IDs, reviewed evidence and package manifests.
+* whitespace=cr-at-eol
+knowledge/** -text
+evidence/** -text
+reports/** -text
+registry/** -text
+mind/** -text
+migration/** -text
+web/** -text
+skills/** -text
+tests/** -text
+*.png binary

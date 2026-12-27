@@ -1,0 +1,151 @@
+{
+  "run_id": "gpu-tonemap",
+  "timestamp": "2026-12-27T00:58:41",
+  "scene_id": "GPU-02",
+  "execution_scope": "GPU compute (WGSL via wgpu-native Vulkan) + CPU reference; 15 operator/exposure combos checked, timing on aces_hill@x1.0",
+  "device": {
+    "gpu": "NVIDIA GeForce RTX 5060",
+    "vendor": "NVIDIA",
+    "vendor_id": 4318,
+    "device_id": 11525,
+    "backend": "Vulkan",
+    "driver": "610.88",
+    "adapter_type": "DiscreteGPU"
+  },
+  "resolution": [
+    256,
+    192
+  ],
+  "quality": "fp32 HDR input, sRGB OETF encoded output",
+  "runs": 20,
+  "gpu_time_ms": {
+    "median": 0.006096000000000001,
+    "mad": 0.00036799999999999984,
+    "min": 0.005024,
+    "max": 0.008,
+    "samples": [
+      0.006176,
+      0.006112,
+      0.005888,
+      0.006944,
+      0.00576,
+      0.005568,
+      0.007392,
+      0.0056,
+      0.00608,
+      0.006496,
+      0.006144,
+      0.006144,
+      0.005984,
+      0.008,
+      0.005024,
+      0.00544,
+      0.005216,
+      0.006208,
+      0.006048,
+      0.007136
+    ]
+  },
+  "gpu_wall_ms": {
+    "median": 0.006096000000000001,
+    "mad": 0.00036799999999999984,
+    "min": 0.005024,
+    "max": 0.008,
+    "samples": [
+      0.006176,
+      0.006112,
+      0.005888,
+      0.006944,
+      0.00576,
+      0.005568,
+      0.007392,
+      0.0056,
+      0.00608,
+      0.006496,
+      0.006144,
+      0.006144,
+      0.005984,
+      0.008,
+      0.005024,
+      0.00544,
+      0.005216,
+      0.006208,
+      0.006048,
+      0.007136
+    ]
+  },
+  "cpu_reference_time_ms": {
+    "median": 107.93940001167357,
+    "mad": 0.0,
+    "samples": [
+      107.93940001167357
+    ]
+  },
+  "speedup_cpu_over_gpu": 17706.59449010393,
+  "vram_buffer_bytes": 1179712,
+  "gpu_bandwidth_gbs": null,
+  "power_w": null,
+  "gpu_measurement_status": "measured",
+  "per_operator_timing": {
+    "reinhard@x0.5": {
+      "gpu_ms": 0.0058720000000000005,
+      "cpu_ms": 83.00239988602698
+    },
+    "reinhard_ext@x0.5": {
+      "gpu_ms": 0.005712,
+      "cpu_ms": 81.67409989982843
+    },
+    "aces_hill@x0.5": {
+      "gpu_ms": 0.00608,
+      "cpu_ms": 111.00049992091954
+    },
+    "aces_narkowicz@x0.5": {
+      "gpu_ms": 0.0061600000000000005,
+      "cpu_ms": 95.00170010142028
+    },
+    "uncharted2@x0.5": {
+      "gpu_ms": 0.0059039999999999995,
+      "cpu_ms": 110.58249999769032
+    },
+    "reinhard@x1.0": {
+      "gpu_ms": 0.006144,
+      "cpu_ms": 83.07710010558367
+    },
+    "reinhard_ext@x1.0": {
+      "gpu_ms": 0.0056159999999999995,
+      "cpu_ms": 79.70750005915761
+    },
+    "aces_hill@x1.0": {
+      "gpu_ms": 0.006096000000000001,
+      "cpu_ms": 107.93940001167357
+    },
+    "aces_narkowicz@x1.0": {
+      "gpu_ms": 0.005872,
+      "cpu_ms": 95.77569994144142
+    },
+    "uncharted2@x1.0": {
+      "gpu_ms": 0.00624,
+      "cpu_ms": 108.75789984129369
+    },
+    "reinhard@x2.0": {
+      "gpu_ms": 0.0056159999999999995,
+      "cpu_ms": 76.96600002236664
+    },
+    "reinhard_ext@x2.0": {
+      "gpu_ms": 0.005856,
+      "cpu_ms": 77.71189999766648
+    },
+    "aces_hill@x2.0": {
+      "gpu_ms": 0.005967999999999999,
+      "cpu_ms": 110.00859993509948
+    },
+    "aces_narkowicz@x2.0": {
+      "gpu_ms": 0.00576,
+      "cpu_ms": 95.23880016058683
+    },
+    "uncharted2@x2.0": {
+      "gpu_ms": 0.005488,
+      "cpu_ms": 108.44340012408793
+    }
+  }
+}

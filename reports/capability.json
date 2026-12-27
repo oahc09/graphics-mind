@@ -1,0 +1,973 @@
+{
+  "generated_at_utc": "2026-12-27T02:46:22Z",
+  "testset": {
+    "path": "tests/capability_testset.json",
+    "items": 22,
+    "categories": [
+      "B1-concept",
+      "B10-improvement",
+      "B2-derivation",
+      "B3-implement",
+      "B4-debug",
+      "B5-optimize",
+      "B6-selection",
+      "B7-visual",
+      "B8-composition",
+      "B9-unknown"
+    ],
+    "independent_of_distillation": true
+  },
+  "model": {
+    "name": "deterministic-offline-template-v1",
+    "same_for_both_conditions": true,
+    "note": "同一确定性离线模板模型；唯一差别是 assisted 条件接收 GKD 检索上下文。本结果仅为 harness 自测，不代表外部 LLM 的 A/B 结果（外部模型对照需模型端点与预算，未在本环境执行）。"
+  },
+  "retrieval": {
+    "eligible_items": 22,
+    "top3_hit": 18,
+    "hit_rate": 0.8182
+  },
+  "summary": {
+    "baseline_no_gkd": {
+      "accuracy_fact_coverage": 0.1932,
+      "citation_precision": 0.0,
+      "citation_recall": 0.0,
+      "failure_rate": 0.8636,
+      "mean_latency_ms": 0.004,
+      "total_answer_chars": 3468
+    },
+    "assisted_with_gkd": {
+      "accuracy_fact_coverage": 0.928,
+      "citation_precision": 1.0,
+      "citation_recall": 0.8674,
+      "failure_rate": 0.0455,
+      "mean_latency_ms": 226.519,
+      "total_answer_chars": 76115
+    }
+  },
+  "delta_assisted_minus_baseline": {
+    "accuracy_fact_coverage": 0.7348,
+    "citation_precision": 1.0,
+    "citation_recall": 0.8674,
+    "failure_rate": -0.8181
+  },
+  "visual_error": null,
+  "performance": null,
+  "limitations": [
+    "未运行外部 LLM 对照；无视觉输出（文本能力题）；性能指标不适用"
+  ],
+  "items": [
+    {
+      "id": "B1-01",
+      "category": "B1-concept",
+      "question": "What is the rendering equation?",
+      "baseline_no_gkd": {
+        "fact_coverage": 0.25,
+        "facts_hit": 1,
+        "facts_total": 4,
+        "citation_precision": 0.0,
+        "citation_recall": 0.0,
+        "valid_citations": [],
+        "latency_ms": 0.001,
+        "answer_chars": 137
+      },
+      "assisted_with_gkd": {
+        "fact_coverage": 1.0,
+        "facts_hit": 4,
+        "facts_total": 4,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "valid_citations": [
+          "GKU-LIGHT-0001",
+          "GKU-RT-0004",
+          "GKU-RT-0007"
+        ],
+        "latency_ms": 195.598,
+        "answer_chars": 3400
+      }
+    },
+    {
+      "id": "B1-02",
+      "category": "B1-concept",
+      "question": "Explain perspective correct interpolation",
+      "baseline_no_gkd": {
+        "fact_coverage": 0.3333,
+        "facts_hit": 1,
+        "facts_total": 3,
+        "citation_precision": 0.0,
+        "citation_recall": 0.0,
+        "valid_citations": [],
+        "latency_ms": 0.002,
+        "answer_chars": 147
+      },
+      "assisted_with_gkd": {
+        "fact_coverage": 1.0,
+        "facts_hit": 3,
+        "facts_total": 3,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "valid_citations": [
+          "GKU-RASTER-0002",
+          "GKU-ANIM-0004",
+          "GKU-MATH-0005"
+        ],
+        "latency_ms": 105.217,
+        "answer_chars": 2516
+      }
+    },
+    {
+      "id": "B1-03",
+      "category": "B1-concept",
+      "question": "What is a BVH and how does SAH choose splits",
+      "baseline_no_gkd": {
+        "fact_coverage": 0.3333,
+        "facts_hit": 1,
+        "facts_total": 3,
+        "citation_precision": 0.0,
+        "citation_recall": 0.0,
+        "valid_citations": [],
+        "latency_ms": 0.002,
+        "answer_chars": 150
+      },
+      "assisted_with_gkd": {
+        "fact_coverage": 1.0,
+        "facts_hit": 3,
+        "facts_total": 3,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "valid_citations": [
+          "GKU-RT-0002",
+          "GKU-OPT-0001",
+          "GKU-GEO-0001"
+        ],
+        "latency_ms": 221.701,
+        "answer_chars": 2781
+      }
+    },
+    {
+      "id": "B2-01",
+      "category": "B2-derivation",
+      "question": "Derive Blinn-Phong specular highlight",
+      "baseline_no_gkd": {
+        "fact_coverage": 0.3333,
+        "facts_hit": 1,
+        "facts_total": 3,
+        "citation_precision": 0.0,
+        "citation_recall": 0.0,
+        "valid_citations": [],
+        "latency_ms": 0.002,
+        "answer_chars": 143
+      },
+      "assisted_with_gkd": {
+        "fact_coverage": 1.0,
+        "facts_hit": 3,
+        "facts_total": 3,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "valid_citations": [
+          "GKU-LIGHT-0002",
+          "GKU-MAT-0007",
+          "GKU-MAT-0001"
+        ],
+        "latency_ms": 254.072,
+        "answer_chars": 3281
+      }
+    },
+    {
+      "id": "B2-02",
+      "category": "B2-derivation",
+      "question": "Derive refraction with Fresnel and total internal reflection",
+      "baseline_no_gkd": {
+        "fact_coverage": 0.5,
+        "facts_hit": 2,
+        "facts_total": 4,
+        "citation_precision": 0.0,
+        "citation_recall": 0.0,
+        "valid_citations": [],
+        "latency_ms": 0.002,
+        "answer_chars": 166
+      },
+      "assisted_with_gkd": {
+        "fact_coverage": 1.0,
+        "facts_hit": 4,
+        "facts_total": 4,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "valid_citations": [
+          "GKU-RT-0003",
+          "GKU-GI-0003",
+          "GKU-MAT-0002",
+          "GKU-SAMPLE-0001",
+          "GKU-IMG-0003",
+          "GKU-RT-0004"
+        ],
+        "latency_ms": 128.519,
+        "answer_chars": 2957
+      }
+    },
+    {
+      "id": "B3-01",
+      "category": "B3-implement",
+      "question": "How to implement QEM mesh simplification",
+      "baseline_no_gkd": {
+        "fact_coverage": 0.0,
+        "facts_hit": 0,
+        "facts_total": 3,
+        "citation_precision": 0.0,
+        "citation_recall": 0.0,
+        "valid_citations": [],
+        "latency_ms": 0.003,
+        "answer_chars": 146
+      },
+      "assisted_with_gkd": {
+        "fact_coverage": 1.0,
+        "facts_hit": 3,
+        "facts_total": 3,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "valid_citations": [
+          "GKU-GEOP-0001",
+          "GKU-GEOP-0004",
+          "GKU-GEO-0006"
+        ],
+        "latency_ms": 174.899,
+        "answer_chars": 2949
+      }
+    },
+    {
+      "id": "B3-02",
+      "category": "B3-implement",
+      "question": "How to implement Monte Carlo path tracing",
+      "baseline_no_gkd": {
+        "fact_coverage": 0.0,
+        "facts_hit": 0,
+        "facts_total": 4,
+        "citation_precision": 0.0,
+        "citation_recall": 0.0,
+        "valid_citations": [],
+        "latency_ms": 0.003,
+        "answer_chars": 147
+      },
+      "assisted_with_gkd": {
+        "fact_coverage": 1.0,
+        "facts_hit": 4,
+        "facts_total": 4,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "valid_citations": [
+          "GKU-RT-0004",
+          "GKU-RT-0007",
+          "GKU-MATH-0007",
+          "GKU-RT-0005",
+          "GKU-RT-0003"
+        ],
+        "latency_ms": 145.761,
+        "answer_chars": 3475
+      }
+    },
+    {
+      "id": "B4-01",
+      "category": "B4-debug",
+      "question": "shadow acne on sloped ground how to fix",
+      "baseline_no_gkd": {
+        "fact_coverage": 0.3333,
+        "facts_hit": 1,
+        "facts_total": 3,
+        "citation_precision": 0.0,
+        "citation_recall": 0.0,
+        "valid_citations": [],
+        "latency_ms": 0.003,
+        "answer_chars": 145
+      },
+      "assisted_with_gkd": {
+        "fact_coverage": 1.0,
+        "facts_hit": 3,
+        "facts_total": 3,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "valid_citations": [
+          "GKU-SHADOW-0002",
+          "GKU-SHADOW-0001",
+          "GKU-SHADOW-0005",
+          "GKU-SHADOW-0006",
+          "GKU-SHADOW-0003"
+        ],
+        "latency_ms": 259.198,
+        "answer_chars": 3183
+      }
+    },
+    {
+      "id": "B4-02",
+      "category": "B4-debug",
+      "question": "TAA ghosting trails after camera cut",
+      "baseline_no_gkd": {
+        "fact_coverage": 0.0,
+        "facts_hit": 0,
+        "facts_total": 3,
+        "citation_precision": 0.0,
+        "citation_recall": 0.0,
+        "valid_citations": [],
+        "latency_ms": 0.013,
+        "answer_chars": 142
+      },
+      "assisted_with_gkd": {
+        "fact_coverage": 1.0,
+        "facts_hit": 3,
+        "facts_total": 3,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "valid_citations": [
+          "GKU-XFORM-0005",
+          "GKU-POST-0001",
+          "GKU-RT-0006",
+          "GKU-OPT-0004",
+          "GKU-RASTER-0004"
+        ],
+        "latency_ms": 220.31,
+        "answer_chars": 4365
+      }
+    },
+    {
+      "id": "B4-03",
+      "category": "B4-debug",
+      "question": "glass refraction looks distorted, what is wrong",
+      "baseline_no_gkd": {
+        "fact_coverage": 0.0,
+        "facts_hit": 0,
+        "facts_total": 4,
+        "citation_precision": 0.0,
+        "citation_recall": 0.0,
+        "valid_citations": [],
+        "latency_ms": 0.003,
+        "answer_chars": 153
+      },
+      "assisted_with_gkd": {
+        "fact_coverage": 1.0,
+        "facts_hit": 4,
+        "facts_total": 4,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "valid_citations": [
+          "GKU-RT-0003",
+          "GKU-GEO-0005",
+          "GKU-MAT-0002",
+          "GKU-SAMPLE-0001",
+          "GKU-IMG-0003",
+          "GKU-RT-0004"
+        ],
+        "latency_ms": 149.763,
+        "answer_chars": 2131
+      }
+    },
+    {
+      "id": "B5-01",
+      "category": "B5-optimize",
+      "question": "How to optimize mobile shadow rendering",
+      "baseline_no_gkd": {
+        "fact_coverage": 0.25,
+        "facts_hit": 1,
+        "facts_total": 4,
+        "citation_precision": 0.0,
+        "citation_recall": 0.0,
+        "valid_citations": [],
+        "latency_ms": 0.003,
+        "answer_chars": 145
+      },
+      "assisted_with_gkd": {
+        "fact_coverage": 1.0,
+        "facts_hit": 4,
+        "facts_total": 4,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "valid_citations": [
+          "GKU-SHADOW-0006",
+          "GKU-GPU-0002",
+          "GKU-GPU-0012",
+          "GKU-SHADOW-0001",
+          "GKU-SHADOW-0002",
+          "GKU-SHADOW-0005",
+          "GKU-SHADOW-0003"
+        ],
+        "latency_ms": 252.66,
+        "answer_chars": 4052
+      }
+    },
+    {
+      "id": "B5-02",
+      "category": "B5-optimize",
+      "question": "Why does rough GGX look too dark and how to compensate",
+      "baseline_no_gkd": {
+        "fact_coverage": 0.0,
+        "facts_hit": 0,
+        "facts_total": 3,
+        "citation_precision": 0.0,
+        "citation_recall": 0.0,
+        "valid_citations": [],
+        "latency_ms": 0.002,
+        "answer_chars": 160
+      },
+      "assisted_with_gkd": {
+        "fact_coverage": 0.6667,
+        "facts_hit": 2,
+        "facts_total": 3,
+        "citation_precision": 1.0,
+        "citation_recall": 0.0,
+        "valid_citations": [
+          "GKU-MAT-0002",
+          "GKU-ENG-0005",
+          "GKU-ENG-0007"
+        ],
+        "latency_ms": 227.518,
+        "answer_chars": 3981
+      }
+    },
+    {
+      "id": "B5-03",
+      "category": "B5-optimize",
+      "question": "How to reduce path tracing noise with importance sampling and next-event estimation",
+      "baseline_no_gkd": {
+        "fact_coverage": 0.6667,
+        "facts_hit": 2,
+        "facts_total": 3,
+        "citation_precision": 0.0,
+        "citation_recall": 0.0,
+        "valid_citations": [],
+        "latency_ms": 0.002,
+        "answer_chars": 189
+      },
+      "assisted_with_gkd": {
+        "fact_coverage": 1.0,
+        "facts_hit": 3,
+        "facts_total": 3,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "valid_citations": [
+          "GKU-RT-0005",
+          "GKU-RT-0007",
+          "GKU-SAMPLE-0002",
+          "GKU-GEO-0009",
+          "GKU-SIM-0011",
+          "GKU-GEO-0007",
+          "GKU-GEO-0008",
+          "GKU-ANIM-0006"
+        ],
+        "latency_ms": 519.548,
+        "answer_chars": 4043
+      }
+    },
+    {
+      "id": "B6-01",
+      "category": "B6-selection",
+      "question": "Choose between PCF, PCSS and VSM for soft shadows",
+      "baseline_no_gkd": {
+        "fact_coverage": 0.75,
+        "facts_hit": 3,
+        "facts_total": 4,
+        "citation_precision": 0.0,
+        "citation_recall": 0.0,
+        "valid_citations": [],
+        "latency_ms": 0.003,
+        "answer_chars": 155
+      },
+      "assisted_with_gkd": {
+        "fact_coverage": 1.0,
+        "facts_hit": 4,
+        "facts_total": 4,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "valid_citations": [
+          "GKU-SHADOW-0004",
+          "GKU-SHADOW-0005",
+          "GKU-SHADOW-0003",
+          "GKU-POST-0001",
+          "GKU-POST-0002",
+          "GKU-SAMPLE-0001",
+          "GKU-SHADOW-0001"
+        ],
+        "latency_ms": 245.55,
+        "answer_chars": 2886
+      }
+    },
+    {
+      "id": "B6-02",
+      "category": "B6-selection",
+      "question": "mobile soft shadow technique selection under frame budget",
+      "baseline_no_gkd": {
+        "fact_coverage": 0.25,
+        "facts_hit": 1,
+        "facts_total": 4,
+        "citation_precision": 0.0,
+        "citation_recall": 0.0,
+        "valid_citations": [],
+        "latency_ms": 0.004,
+        "answer_chars": 163
+      },
+      "assisted_with_gkd": {
+        "fact_coverage": 0.75,
+        "facts_hit": 3,
+        "facts_total": 4,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "valid_citations": [
+          "GKU-OPT-0009",
+          "GKU-SHADOW-0006",
+          "GKU-SHADOW-0004",
+          "GKU-GPU-0002",
+          "GKU-OPT-0005",
+          "GKU-ENG-0005",
+          "GKU-SHADOW-0005",
+          "GKU-SHADOW-0003"
+        ],
+        "latency_ms": 213.916,
+        "answer_chars": 4089
+      }
+    },
+    {
+      "id": "B7-01",
+      "category": "B7-visual",
+      "question": "Plastic looking materials lack realistic reflections, what is missing",
+      "baseline_no_gkd": {
+        "fact_coverage": 0.0,
+        "facts_hit": 0,
+        "facts_total": 4,
+        "citation_precision": 0.0,
+        "citation_recall": 0.0,
+        "valid_citations": [],
+        "latency_ms": 0.005,
+        "answer_chars": 175
+      },
+      "assisted_with_gkd": {
+        "fact_coverage": 1.0,
+        "facts_hit": 4,
+        "facts_total": 4,
+        "citation_precision": 1.0,
+        "citation_recall": 0.6667,
+        "valid_citations": [
+          "GKU-SIM-0010",
+          "GKU-MAT-0008",
+          "GKU-MAT-0003",
+          "GKU-MAT-0001",
+          "GKU-MAT-0004",
+          "GKU-LIGHT-0002",
+          "GKU-GI-0003"
+        ],
+        "latency_ms": 291.757,
+        "answer_chars": 4541
+      }
+    },
+    {
+      "id": "B8-01",
+      "category": "B8-composition",
+      "question": "How to compose liquid glass rendering effect",
+      "baseline_no_gkd": {
+        "fact_coverage": 0.0,
+        "facts_hit": 0,
+        "facts_total": 4,
+        "citation_precision": 0.0,
+        "citation_recall": 0.0,
+        "valid_citations": [],
+        "latency_ms": 0.003,
+        "answer_chars": 150
+      },
+      "assisted_with_gkd": {
+        "fact_coverage": 0.75,
+        "facts_hit": 3,
+        "facts_total": 4,
+        "citation_precision": 1.0,
+        "citation_recall": 0.75,
+        "valid_citations": [
+          "GKU-LIGHT-0001",
+          "GKU-RT-0004",
+          "GKU-RT-0007",
+          "GKU-RT-0003",
+          "GKU-MAT-0002",
+          "GKU-SAMPLE-0001",
+          "GKU-IMG-0003"
+        ],
+        "latency_ms": 191.731,
+        "answer_chars": 3615
+      }
+    },
+    {
+      "id": "B8-02",
+      "category": "B8-composition",
+      "question": "How to compose high quality real-time lighting",
+      "baseline_no_gkd": {
+        "fact_coverage": 0.0,
+        "facts_hit": 0,
+        "facts_total": 4,
+        "citation_precision": 0.0,
+        "citation_recall": 0.0,
+        "valid_citations": [],
+        "latency_ms": 0.002,
+        "answer_chars": 152
+      },
+      "assisted_with_gkd": {
+        "fact_coverage": 0.25,
+        "facts_hit": 1,
+        "facts_total": 4,
+        "citation_precision": 1.0,
+        "citation_recall": 0.0,
+        "valid_citations": [
+          "GKU-POST-0003",
+          "GKU-RT-0006",
+          "GKU-XFORM-0005",
+          "GKU-ANIM-0002",
+          "GKU-NUM-0002"
+        ],
+        "latency_ms": 213.136,
+        "answer_chars": 4725
+      }
+    },
+    {
+      "id": "B9-01",
+      "category": "B9-unknown",
+      "question": "Why does mass-spring cloth simulation explode with a large timestep and how to fix",
+      "baseline_no_gkd": {
+        "fact_coverage": 0.0,
+        "facts_hit": 0,
+        "facts_total": 3,
+        "citation_precision": 0.0,
+        "citation_recall": 0.0,
+        "valid_citations": [],
+        "latency_ms": 0.01,
+        "answer_chars": 188
+      },
+      "assisted_with_gkd": {
+        "fact_coverage": 1.0,
+        "facts_hit": 3,
+        "facts_total": 3,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "valid_citations": [
+          "GKU-SIM-0002",
+          "GKU-SIM-0004",
+          "GKU-SIM-0011",
+          "GKU-SIM-0001"
+        ],
+        "latency_ms": 255.547,
+        "answer_chars": 4149
+      }
+    },
+    {
+      "id": "B9-02",
+      "category": "B9-unknown",
+      "question": "ICP point cloud registration fails to align, what could be wrong",
+      "baseline_no_gkd": {
+        "fact_coverage": 0.0,
+        "facts_hit": 0,
+        "facts_total": 3,
+        "citation_precision": 0.0,
+        "citation_recall": 0.0,
+        "valid_citations": [],
+        "latency_ms": 0.002,
+        "answer_chars": 170
+      },
+      "assisted_with_gkd": {
+        "fact_coverage": 1.0,
+        "facts_hit": 3,
+        "facts_total": 3,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "valid_citations": [
+          "GKU-RECON-0003",
+          "GKU-RECON-0001",
+          "GKU-RECON-0004",
+          "GKU-RT-0003",
+          "GKU-MAT-0002"
+        ],
+        "latency_ms": 267.982,
+        "answer_chars": 2736
+      }
+    },
+    {
+      "id": "B10-01",
+      "category": "B10-improvement",
+      "question": "Propose a variance reduction improvement for Monte Carlo sampling in rendering",
+      "baseline_no_gkd": {
+        "fact_coverage": 0.25,
+        "facts_hit": 1,
+        "facts_total": 4,
+        "citation_precision": 0.0,
+        "citation_recall": 0.0,
+        "valid_citations": [],
+        "latency_ms": 0.006,
+        "answer_chars": 184
+      },
+      "assisted_with_gkd": {
+        "fact_coverage": 1.0,
+        "facts_hit": 4,
+        "facts_total": 4,
+        "citation_precision": 1.0,
+        "citation_recall": 0.6667,
+        "valid_citations": [
+          "GKU-SAMPLE-0002",
+          "GKU-SAMPLE-0004",
+          "GKU-MATH-0007",
+          "GKU-ANIM-0002",
+          "GKU-NUM-0002"
+        ],
+        "latency_ms": 206.093,
+        "answer_chars": 3130
+      }
+    },
+    {
+      "id": "B10-02",
+      "category": "B10-improvement",
+      "question": "Propose an improvement for shadow map quality on mobile",
+      "baseline_no_gkd": {
+        "fact_coverage": 0.0,
+        "facts_hit": 0,
+        "facts_total": 4,
+        "citation_precision": 0.0,
+        "citation_recall": 0.0,
+        "valid_citations": [],
+        "latency_ms": 0.003,
+        "answer_chars": 161
+      },
+      "assisted_with_gkd": {
+        "fact_coverage": 1.0,
+        "facts_hit": 4,
+        "facts_total": 4,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "valid_citations": [
+          "GKU-SHADOW-0006",
+          "GKU-SHADOW-0001",
+          "GKU-SHADOW-0005",
+          "GKU-SHADOW-0002",
+          "GKU-SHADOW-0003"
+        ],
+        "latency_ms": 242.942,
+        "answer_chars": 3130
+      }
+    }
+  ],
+  "routing": [
+    {
+      "id": "B1-01",
+      "intent": "concept",
+      "matches": [
+        "GKU-LIGHT-0001",
+        "GKU-RT-0004",
+        "GKU-RT-0007"
+      ],
+      "hit": true
+    },
+    {
+      "id": "B1-02",
+      "intent": "concept",
+      "matches": [
+        "GKU-RASTER-0002",
+        "GKU-ANIM-0004",
+        "GKU-MATH-0005"
+      ],
+      "hit": true
+    },
+    {
+      "id": "B1-03",
+      "intent": "select",
+      "matches": [
+        "GKU-RT-0002",
+        "GKU-OPT-0001",
+        "GKU-GEO-0001"
+      ],
+      "hit": true
+    },
+    {
+      "id": "B2-01",
+      "intent": "derive",
+      "matches": [
+        "GKU-LIGHT-0002",
+        "GKU-MAT-0007",
+        "GKU-MAT-0001"
+      ],
+      "hit": true
+    },
+    {
+      "id": "B2-02",
+      "intent": "derive",
+      "matches": [
+        "GKU-RT-0003",
+        "GKU-GI-0003",
+        "GKU-MAT-0002"
+      ],
+      "hit": true
+    },
+    {
+      "id": "B3-01",
+      "intent": "implement",
+      "matches": [
+        "GKU-GEOP-0001",
+        "GKU-GEOP-0004",
+        "GKU-GEO-0006"
+      ],
+      "hit": true
+    },
+    {
+      "id": "B3-02",
+      "intent": "implement",
+      "matches": [
+        "GKU-RT-0004",
+        "GKU-RT-0007",
+        "GKU-MATH-0007"
+      ],
+      "hit": true
+    },
+    {
+      "id": "B4-01",
+      "intent": "debug",
+      "matches": [
+        "GKU-SHADOW-0002",
+        "GKU-SHADOW-0001",
+        "GKU-SHADOW-0005"
+      ],
+      "hit": true
+    },
+    {
+      "id": "B4-02",
+      "intent": "debug",
+      "matches": [
+        "GKU-XFORM-0005",
+        "GKU-POST-0001",
+        "GKU-RT-0006"
+      ],
+      "hit": true
+    },
+    {
+      "id": "B4-03",
+      "intent": "debug",
+      "matches": [
+        "GKU-RT-0003",
+        "GKU-GEO-0005"
+      ],
+      "hit": true
+    },
+    {
+      "id": "B5-01",
+      "intent": "optimize",
+      "matches": [
+        "GKU-SHADOW-0006",
+        "GKU-GPU-0002",
+        "GKU-GPU-0012"
+      ],
+      "hit": true
+    },
+    {
+      "id": "B5-02",
+      "intent": "debug",
+      "matches": [
+        "GKU-MAT-0002",
+        "GKU-ENG-0005",
+        "GKU-ENG-0007"
+      ],
+      "hit": false
+    },
+    {
+      "id": "B5-03",
+      "intent": "optimize",
+      "matches": [
+        "GKU-RT-0005",
+        "GKU-RT-0007",
+        "GKU-SAMPLE-0002"
+      ],
+      "hit": true
+    },
+    {
+      "id": "B6-01",
+      "intent": "select",
+      "matches": [
+        "GKU-SHADOW-0004",
+        "GKU-SHADOW-0005",
+        "GKU-SHADOW-0003"
+      ],
+      "hit": true
+    },
+    {
+      "id": "B6-02",
+      "intent": "select",
+      "matches": [
+        "GKU-OPT-0009",
+        "GKU-SHADOW-0006",
+        "GKU-SHADOW-0004"
+      ],
+      "hit": true
+    },
+    {
+      "id": "B7-01",
+      "intent": "debug",
+      "matches": [
+        "GKU-SIM-0010",
+        "GKU-MAT-0008",
+        "GKU-MAT-0003"
+      ],
+      "hit": false
+    },
+    {
+      "id": "B8-01",
+      "intent": "compose",
+      "matches": [
+        "GKU-LIGHT-0001",
+        "GKU-RT-0004",
+        "GKU-RT-0007"
+      ],
+      "hit": false
+    },
+    {
+      "id": "B8-02",
+      "intent": "compose",
+      "matches": [
+        "GKU-POST-0003",
+        "GKU-RT-0006",
+        "GKU-XFORM-0005"
+      ],
+      "hit": false
+    },
+    {
+      "id": "B9-01",
+      "intent": "debug",
+      "matches": [
+        "GKU-SIM-0002",
+        "GKU-SIM-0004",
+        "GKU-SIM-0011"
+      ],
+      "hit": true
+    },
+    {
+      "id": "B9-02",
+      "intent": "debug",
+      "matches": [
+        "GKU-RECON-0003",
+        "GKU-RECON-0001",
+        "GKU-RECON-0004"
+      ],
+      "hit": true
+    },
+    {
+      "id": "B10-01",
+      "intent": "optimize",
+      "matches": [
+        "GKU-SAMPLE-0002",
+        "GKU-SAMPLE-0004",
+        "GKU-MATH-0007"
+      ],
+      "hit": true
+    },
+    {
+      "id": "B10-02",
+      "intent": "optimize",
+      "matches": [
+        "GKU-SHADOW-0006",
+        "GKU-SHADOW-0001",
+        "GKU-SHADOW-0005"
+      ],
+      "hit": true
+    }
+  ],
+  "version": "448f87983dcc38f4fd6580d470c2b574d9a19442167a398eb97fa0942ea81ce6",
+  "router_revision": "9378b959cd0e092bc2a11b625e7f75b0d326d90ef46fd47664247cb02243098d",
+  "inputs": {
+    "gkd/capability.py": "2664befb95f505241c61637c8303b6ba981d5027f874e6d1331efab9185ab2fd",
+    "tests/capability_testset.json": "c4b80aba9899a1dea3a270106d54f409239c90a866953eb4db5761b5be41d127"
+  }
+}

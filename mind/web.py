@@ -1,0 +1,89 @@
+"""Loopback-only read console. The browser cannot invoke arbitrary CLI actions."""
+from argparse import Namespace
+from contextlib import closing
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+import sqlite3
+from urllib.parse import parse_qs, urlsplit
+
+from migration.sources import HOME, check, digest, packed
+from . import index
+
+STATIC = {"/": ("index.html", "text/html"), "/style.css": ("style.css", "text/css"),
+          "/app.js": ("app.js", "text/javascript")}
+READ = {"get": ("knowledge", "get"), "search": ("knowledge", "search"),
+        "trace": ("graph", "trace"), "compare": ("algorithm", "compare"),
+        "lab": ("lab", "get"), "diagnose": ("diagnose", None)}
+
+
+def server(port, roots, run):
+    check(0 <= port <= 65535, "端口范围错误")
+    with closing(index.snapshot()) as db:
+        m = index.meta(db, "manifest")
+    labs = {r["record_id"]: r for r in m["items"] if r["kind"] == "lab"}
+
+    class Handler(BaseHTTPRequestHandler):
+        def respond(self, body, mime="application/json", status=200):
+            self.send_response(status)
+            self.send_header("Content-Type", mime + ("" if mime == "image/png" else "; charset=utf-8"))
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'; base-uri 'none'")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self):
+            if self.headers.get("Host") != f"127.0.0.1:{self.server.server_port}":
+                return self.respond(b"{}", status=403)
+            try:
+                url = urlsplit(self.path)
+                if url.path == "/favicon.ico":
+                    return self.respond(b"", status=204)
+                if url.path in STATIC:
+                    name, mime = STATIC[url.path]
+                    return self.respond((HOME / "web" / name).read_bytes(), mime)
+                if url.path == "/api/catalog":
+                    return self.respond(packed(dict(version=m["version"], topics=m["mapping"],
+                        reviews=m.get("reviews", {}), unresolved=m["unresolved"], counts=m["counts"],
+                        labs={key: item["title"] for key, item in labs.items()})))
+                action = url.path.removeprefix("/api/")
+                if not url.path.startswith("/api/") or action not in (*READ, "image"):
+                    return self.respond(b"{}", status=404)
+                query = parse_qs(url.query, max_num_fields=4)
+                q = query.get("q", [""])[0].strip()
+                check(0 < len(q) <= 180, "请提供 1 至 180 个字符")
+                if action == "image":
+                    lab = labs[q]
+                    asset = next((a for a in lab["artifacts"] if a["sha256"] == query["hash"][0]
+                                  and a["path"].lower().endswith(".png")), None)
+                    check(asset, "未找到实验图片")
+                    base = roots[lab["source"]].resolve()
+                    path = (base / asset["path"]).resolve()
+                    check(path.is_relative_to(base), "实验路径越界")
+                    raw = path.read_bytes()
+                    check(digest(raw) == asset["sha256"], "实验图片已变化")
+                    return self.respond(raw, "image/png")
+                cmd, op = READ[action]
+                terms = q.split() if action == "compare" else [q]
+                check(len(terms) <= 6, "一次最多比较六个主题")
+                result = run(Namespace(cmd=cmd, action=op, gif_root=roots["gif"], gkd_root=roots["gkd"],
+                                       snapshot=True, queries=terms, symptom=[q], params=[q]))
+                check(result["version"] == m["version"], "索引版本已变化，请重启控制台")
+                self.respond(packed(result))
+            except (KeyError, OSError, sqlite3.Error):
+                self.respond(packed(dict(error="数据或文件不可用，请核对来源")), status=404)
+            except ValueError as exc:
+                self.respond(packed(dict(error=str(exc))), status=400)
+
+    return ThreadingHTTPServer(("127.0.0.1", port), Handler)
+
+
+def serve(port, roots, run):
+    with server(port, roots, run) as http:
+        print(f"Graphics Mind  http://127.0.0.1:{http.server_port}/", flush=True)
+        try:
+            http.serve_forever()
+        except KeyboardInterrupt:
+            pass
+    return dict(status="stopped")

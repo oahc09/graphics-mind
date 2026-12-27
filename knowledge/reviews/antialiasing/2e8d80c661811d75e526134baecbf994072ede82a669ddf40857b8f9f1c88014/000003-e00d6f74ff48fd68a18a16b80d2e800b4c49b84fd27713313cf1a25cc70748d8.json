@@ -1,0 +1,1 @@
+{"action": "promote", "actor": "codex-agent-taa-round2", "domain": "antialiasing", "note": "独立 AI 审核者确认本地晋升。范围为所审 TAA 知识、参考代码与 CPU 证据；未进行 GLSL 真机画质或性能验收，不代表人工审批或外部发布。", "parent": "554db79d784fd9636a9966d558ba5097fcc037d7066efd84ad64652102f193cc", "utc": "2026-12-27T02:40:00.166111+00:00", "version": "2e8d80c661811d75e526134baecbf994072ede82a669ddf40857b8f9f1c88014"}

@@ -1,0 +1,14 @@
+{
+  "shadows": {
+    "PCF": {"labs": ["LAB-004", "LAB-05"], "shaders": ["gif:pcf_pcss.frag", "gkd:shadow_pcf.frag"]},
+    "PCSS": {"labs": ["LAB-004", "LAB-05"], "shaders": ["gif:pcf_pcss.frag"], "partial": {"gkd:shadow_pcf.frag": "仅 PCF 滤波步骤"}},
+    "VSM": {"labs": ["LAB-004", "LAB-05"], "shaders": ["gif:pcf_pcss.frag"]}
+  },
+  "pbr": {
+    "GGX": {"gif": "A11-GGX", "gkd": "GKU-MAT-0002", "labs": ["LAB-001", "LAB-03"], "shaders": ["gif:pbr_common.glsl", "gkd:ggx_pbr.frag"]},
+    "IBL": {"gif": "A15-IBL", "gkd": "GKU-MAT-0004", "labs": ["LAB-003", "LAB-03"], "shaders": ["gif:ibl_split_sum.frag"]}
+  },
+  "antialiasing": {
+    "TAA": {"gif": "A22-TAA", "gkd": "GKU-POST-0001", "labs": ["LAB-009", "LAB-18"], "shaders": ["gif:taa_resolve.frag", "gkd:taa_resolve.frag"]}
+  }
+}

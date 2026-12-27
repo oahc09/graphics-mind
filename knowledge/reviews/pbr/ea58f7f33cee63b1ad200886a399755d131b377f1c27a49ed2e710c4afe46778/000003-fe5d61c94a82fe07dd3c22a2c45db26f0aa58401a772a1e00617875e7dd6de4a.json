@@ -1,0 +1,1 @@
+{"action": "promote", "actor": "codex-agent-pbr-round2", "domain": "pbr", "note": "独立 AI 审核通过，限本地 PBR 知识和参考实现，LAB-001 仅作历史复现。未验证实际渲染画面，无外部发布或人工背书。", "parent": "20d33eddfa96701f4fcf2791564c40113002b322f864b091847f680ce54c1c10", "utc": "2026-12-27T02:40:33.992235+00:00", "version": "ea58f7f33cee63b1ad200886a399755d131b377f1c27a49ed2e710c4afe46778"}

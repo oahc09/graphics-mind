@@ -1,0 +1,90 @@
+{
+  "run_id": "gpu-particle-update",
+  "timestamp": "2026-12-27T00:58:49",
+  "scene_id": "GPU-05",
+  "execution_scope": "GPU compute (WGSL particle_update.wgsl via wgpu-native Vulkan) + numpy CPU reference",
+  "device": {
+    "gpu": "NVIDIA GeForce RTX 5060",
+    "vendor": "NVIDIA",
+    "vendor_id": 4318,
+    "device_id": 11525,
+    "backend": "Vulkan",
+    "driver": "610.88",
+    "adapter_type": "DiscreteGPU"
+  },
+  "resolution": [
+    128,
+    64
+  ],
+  "quality": "262144 particles x 10 integration steps, dt=1/60, damping=0.01, gravity=-9.81",
+  "runs": 20,
+  "gpu_time_ms": {
+    "median": 0.009568,
+    "mad": 0.00012799999999999964,
+    "min": 0.008832,
+    "max": 0.011552,
+    "samples": [
+      0.009568,
+      0.009568,
+      0.009664,
+      0.00944,
+      0.010112,
+      0.009312,
+      0.009472,
+      0.009696,
+      0.010976,
+      0.009312,
+      0.009728,
+      0.009664,
+      0.009408,
+      0.009664,
+      0.008864,
+      0.009536,
+      0.011552,
+      0.009536,
+      0.009664,
+      0.008832
+    ]
+  },
+  "gpu_wall_ms": {
+    "median": 0.009568,
+    "mad": 0.00012799999999999964,
+    "min": 0.008832,
+    "max": 0.011552,
+    "samples": [
+      0.009568,
+      0.009568,
+      0.009664,
+      0.00944,
+      0.010112,
+      0.009312,
+      0.009472,
+      0.009696,
+      0.010976,
+      0.009312,
+      0.009728,
+      0.009664,
+      0.009408,
+      0.009664,
+      0.008864,
+      0.009536,
+      0.011552,
+      0.009536,
+      0.009664,
+      0.008832
+    ]
+  },
+  "cpu_reference_time_ms": {
+    "median": 29.638899955898523,
+    "mad": 0.0,
+    "samples": [
+      29.638899955898523
+    ],
+    "note": "numpy vectorized CPU reference; pure-Python loop 512 particles took 0.71 ms"
+  },
+  "speedup_cpu_over_gpu": 3097.71111579207,
+  "vram_buffer_bytes": 4194320,
+  "gpu_bandwidth_gbs": null,
+  "power_w": null,
+  "gpu_measurement_status": "measured"
+}

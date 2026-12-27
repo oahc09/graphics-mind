@@ -1,0 +1,39 @@
+{
+  "run_id": "gpu-ggx-direct",
+  "scene_id": "GPU-01",
+  "title": "GGX PBR direct lighting grid (GPU vs CPU reference)",
+  "purpose": "验证 WGSL gif_shade_pbr(useBurley=1) 在目标 GPU 上与 CPU gifref 公式一致并测 GPU pass 时间",
+  "primary_metrics": {
+    "psnr_db": 127.97931495054426,
+    "ssim": 0.9999999999935155,
+    "flip_like": {
+      "mean": 0.00011463838744704792,
+      "max": 0.003005434063032638
+    },
+    "color_difference": {
+      "mean_delta_e_oklab": 3.3047458296811626e-08,
+      "max_delta_e_oklab": 8.301693020783164e-06
+    },
+    "edge_error": 1.7780986437188038e-07,
+    "mae": 4.8301955982771936e-08,
+    "hdr_max_abs_diff": 0.0030059814453125,
+    "hdr_mean_abs_diff": 3.730235107468616e-07
+  },
+  "gpu_vs_reference_metrics": {
+    "psnr_db": 127.97931495054426,
+    "ssim": 0.9999999999935155,
+    "flip_like": {
+      "mean": 0.00011463838744704792,
+      "max": 0.003005434063032638
+    },
+    "color_difference": {
+      "mean_delta_e_oklab": 3.3047458296811626e-08,
+      "max_delta_e_oklab": 8.301693020783164e-06
+    },
+    "edge_error": 1.7780986437188038e-07,
+    "mae": 4.8301955982771936e-08,
+    "hdr_max_abs_diff": 0.0030059814453125,
+    "hdr_mean_abs_diff": 3.730235107468616e-07
+  },
+  "notes": "actual.png = GPU (WGSL via wgpu) output; reference.png = CPU reference output (pure-Python implementations/cpu/gifref, except the particle workload which uses a numpy-vectorized reference; see performance-metrics.json)"
+}

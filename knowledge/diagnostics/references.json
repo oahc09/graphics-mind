@@ -1,0 +1,22 @@
+{
+  "DIAG-020": {
+    "id": "GM-EXT-05",
+    "upstream_missing": "EXP-013",
+    "title": "移动 GPU 模型的对照检查",
+    "scope": "CPU 分析模型。VRS 样本由 4096 减到 1792，最大像素误差约 0.691。1024² ASTC 4×4 与 8×8 占用分别为 1048576 和 262144 字节。热衰减模型从峰值 60 FPS 向 37.2 FPS 变化。不能据此判定真实手机降频或压缩画质。",
+    "rule_sha256": "7add008e217336f08b6367b35457bad859cfe335548f27c89848dc08509a5b3b",
+    "experiment": "EXT-05",
+    "run_id": "5a246a54b93645d7962db195752ce08e",
+    "record_sha256": "fe43864ee7d3af4adf9d04199bbc1733f389aec889ea54876ba34361082886d0"
+  },
+  "DIAG-021": {
+    "id": "GM-EXT-04",
+    "upstream_missing": "EXP-014",
+    "title": "程序化资产的可重复基线",
+    "scope": "CPU 固定样例。12×12 WFC 用 144 步完成，无回溯。侵蚀量和沉积量均约 47.094277。L-system 迭代 4 次生成 4096 条线段。可用于排查偏差，未复现所有故障，不能保证任意规则均有解。",
+    "rule_sha256": "d7bd081754840cb19eb610e0c93af8279bff25f243ef297cebb95943ec18e1cb",
+    "experiment": "EXT-04",
+    "run_id": "4b29fadd4ece45778adc41a33c063dc4",
+    "record_sha256": "48de5484106eb899e728562a91fb43640cb95f1af58b75d54e2a97242f6abf5d"
+  }
+}

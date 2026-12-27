@@ -1,0 +1,6 @@
+{
+  "sha256": "423a8b0dd3ade0407e0c224246e7aa76994c178025fd0d52654ebb44b6b7b70a",
+  "reviewer": "codex-agent-shadow-round2",
+  "decision": "approved",
+  "scope": "独立 AI 复核通过。两条规则的摘要与原始 GKD 规则仅将缺失经验改标 unresolved_experience 后的正文一致，EXT-05 与 EXT-04 的记录、运行依赖、指标和产物一致。仅认可为本地 CPU 模型及固定样例对照，不替代真实手机测试、压缩画质验证、任意输入的故障复现或原库 EXP-013、EXP-014 历史经验。"
+}

@@ -1,0 +1,5 @@
+{
+  "PCF": {"gif": "A14-PCF", "gkd": "GKU-SHADOW-0003", "variants": ["A14-PCF-POISSON"]},
+  "PCSS": {"gif": "A14-PCSS", "gkd": "GKU-SHADOW-0004", "variants": []},
+  "VSM": {"gif": "A14-VSM", "gkd": "GKU-SHADOW-0005", "variants": []}
+}

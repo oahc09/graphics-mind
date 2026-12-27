@@ -1,0 +1,43 @@
+{
+  "run_id": "gpu-shadow-pcf-vsm",
+  "scene_id": "GPU-04",
+  "title": "PCF and VSM shadow visibility (GPU vs CPU reference)",
+  "purpose": "验证 WGSL shadow_visibility.wgsl 的 PCF（圆周核）与 VSM（Cantelli 界）与 CPU shadows.py 逐像素一致并测 GPU pass 时间",
+  "primary_metrics": {
+    "psnr_db": 99.0,
+    "ssim": 1.0,
+    "flip_like": {
+      "mean": 0.0,
+      "max": 0.0
+    },
+    "color_difference": {
+      "mean_delta_e_oklab": 0.0,
+      "max_delta_e_oklab": 0.0
+    },
+    "edge_error": 0.0,
+    "mae": 0.0,
+    "pcf_max_abs_diff": 0.0,
+    "pcf_mean_abs_diff": 0.0,
+    "vsm_max_abs_diff": 3.2186508178710938e-06,
+    "vsm_mean_abs_diff": 1.4947241666618538e-08
+  },
+  "gpu_vs_reference_metrics": {
+    "psnr_db": 99.0,
+    "ssim": 1.0,
+    "flip_like": {
+      "mean": 0.0,
+      "max": 0.0
+    },
+    "color_difference": {
+      "mean_delta_e_oklab": 0.0,
+      "max_delta_e_oklab": 0.0
+    },
+    "edge_error": 0.0,
+    "mae": 0.0,
+    "pcf_max_abs_diff": 0.0,
+    "pcf_mean_abs_diff": 0.0,
+    "vsm_max_abs_diff": 3.2186508178710938e-06,
+    "vsm_mean_abs_diff": 1.4947241666618538e-08
+  },
+  "notes": "actual.png = GPU (WGSL via wgpu) output; reference.png = CPU reference output (pure-Python implementations/cpu/gifref, except the particle workload which uses a numpy-vectorized reference; see performance-metrics.json)"
+}

@@ -1,0 +1,17 @@
+init {'files': 3805, 'mode': 'standalone', 'records': 5881, 'reviews': {'antialiasing': 'promoted', 'pbr': 'promoted', 'shadows': 'promoted'}, 'status': 'OK', 'unresolved': [], 'version': '448f87983dcc38f4fd6580d470c2b574d9a19442167a398eb97fa0942ea81ce6'}
+domain corrections and release checks OK
+standalone knowledge and graph audit OK 667 3234
+GIF validation and invalid V4 evidence detection OK
+standalone report OK {'edges': 3234, 'engines': 12, 'knowledge': 667, 'sources': 262}
+standalone GPU OK [{"delta_ms": -0.00014400000000000003, "key": "gpu-ggx-direct", "median_gpu_ms": [0.007568, 0.007424], "metrics_equal": true, "runs": ["6ece8ad84359434f9b454b09ddeba776", "9b5b086f7cd540e79f7eb9273d97157a"]}, {"delta_ms": -0.00046400000000000087, "key": "gpu-tonemap", "median_gpu_ms": [0.006096000000000001, 0.005632], "metrics_equal": true, "runs": ["1b352df6a2564ee58262006a5bc7e32b", "633290656968411a8f9ada02473b0745"]}, {"delta_ms": 1.5999999999999955e-05, "key": "gpu-kawase", "median_gpu_ms": [0.0036160000000000003, 0.0036320000000000002], "metrics_equal": true, "runs": ["954e065ffcda47b2b9016483eb37633c", "b3da9204cea34ad6af5026d4bdee30bf"]}, {"delta_ms": 0.0002559999999999993, "key": "gpu-shadow-pcf-vsm", "median_gpu_ms": [0.013232, 0.013488], "metrics_equal": true, "runs": ["4eb11faf5af14e36a4e131e8e8c38d55", "e37fa9f948b74dda93d43d3d9806a03a"]}, {"delta_ms": 0.00014400000000000003, "key": "gpu-particle-update", "median_gpu_ms": [0.009568, 0.009712], "metrics_equal": true, "runs": ["d36ed39e99d84aa9a15c4a1a3c62f02e", "39a93d7b49dd44ebb65920a6420389c9"]}]
+standalone capability OK {'eligible_items': 22, 'hit_rate': 0.8182, 'top3_hit': 18}
+127.0.0.1 - - [27/Dec/2026 10:49:29] "GET /api/get?q=PCSS HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 10:49:29] "GET /app.js HTTP/1.1" 200 -
+standalone Web and CLI parity OK
+runtime 127 jobs, LAB-020 and INNO-10 OK
+pipeline resume, artifact recovery and changed inputs OK
+offline engineering and changed research evidence OK
+mage OK
+cocosairjs OK
+standalone evolution and rollback OK
+offline Skill, change detection and index preservation OK 1432cb88917c7e5af1befcb9c76176eb56e1cc02814b758bffba74ede61bd879
