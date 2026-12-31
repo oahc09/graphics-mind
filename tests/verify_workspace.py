@@ -12,6 +12,20 @@ from urllib.request import urlopen
 archive = Path(__file__).resolve().parents[1] / "dist/graphics-mind-workspace.zip"
 
 
+def dataset(group, name, source, change=None):
+    file = home / f"knowledge/datasets/{group}.jsonl"
+    lines = file.read_bytes().splitlines(keepends=True)
+    for n, line in enumerate(lines):
+        row = json.loads(line)
+        if (row["source"], row["path"]) == (source, name):
+            if change:
+                row["data"] = change(row["data"])
+                lines[n] = json.dumps(row, ensure_ascii=False).encode() + b"\n"
+                file.write_bytes(b"".join(lines))
+            return row["data"]
+    raise AssertionError(name)
+
+
 def run(*args, fail=False, skill=False):
     command = ["scripts/run.py"] if skill else ["-m", "mind"]
     p = subprocess.run([sys.executable, "-B", "-E", "-s", *command, *args, "--json"],
@@ -35,7 +49,8 @@ with tempfile.TemporaryDirectory() as tmp:
     print("init", baseline, flush=True)
     assert run("workspace", "verify") == baseline
     for module in ("source_catalog", "verify_sources"):
-        assert (home / f"knowledge/inputs/gif/tools/{module}.py").is_file()
+        assert dataset("implementations", f"tools/{module}.py", "gif")
+    assert not (home / "knowledge/inputs").exists()
     assert "未登记" in run("source", "verify", "--online", "--only", "unknown", fail=True)["error"]
     assert run("index", "rebuild")["version"] == baseline["version"]
     assert run("domain", "status")["review"] == baseline["reviews"]
@@ -64,14 +79,14 @@ with tempfile.TemporaryDirectory() as tmp:
     assert run("evolution", "stale")["count"] == 0
     audit = run("audit")
     assert audit["version"] == baseline["version"]
-    assert audit == json.loads((archive.parents[1] / "reports/migration.json").read_bytes())["summary"]
+    assert audit == json.loads((archive.parents[1] / "evidence/acceptance/migration-summary.json").read_bytes())
     print("standalone knowledge and graph audit OK", audit["knowledge"], audit["edges"], flush=True)
     gif = audit["gif_validation"]
     assert gif["status"] == "OK" and gif["stats"]["knowledge_records"] == 528
-    measurement = home / "knowledge/inputs/gif/benchmark/results/gpu-ggx-direct/performance-metrics.json"
+    measurement = home / "knowledge/datasets/experiments.jsonl"
     original = measurement.read_bytes()
     try:
-        measurement.write_text("{}", encoding="utf8")
+        dataset("experiments", "benchmark/results/gpu-ggx-direct/performance-metrics.json", "gif", lambda _: {})
         result = subprocess.run([sys.executable, "-B", "-E", "-s", "-m", "mind", "knowledge", "validate", "--json"],
                                 cwd=home, capture_output=True, timeout=120)
         assert result.returncode == 1 and any("A11-GGX" in msg and "V4" in msg
@@ -87,8 +102,8 @@ with tempfile.TemporaryDirectory() as tmp:
         data = json.loads(docs.read("graphics-mind/acceptance.json"))
         assert data["migration"] == audit
         if "gpu_evidence" in data:
-            assert data["gpu_evidence"] == json.loads((home / "reports/gpu-acceptance.json").read_bytes())
-        assert data["historical_gkd"] == json.loads((home / "knowledge/inputs/gkd/reports/acceptance.json").read_bytes())
+            assert data["gpu_evidence"] == json.loads((home / "evidence/acceptance/gpu-acceptance.json").read_bytes())
+        assert data["historical_gkd"] == dataset("experiments", "reports/acceptance.json", "gkd")
         for group in ("knowledge", "engines"):
             assert sum(n.startswith(f"graphics-mind/{group}/") for n in docs.namelist()) == data["counts"][group]
     print("standalone report OK", data["counts"], flush=True)
@@ -107,7 +122,7 @@ with tempfile.TemporaryDirectory() as tmp:
         assert run("workspace", "verify") == baseline
         print("standalone GPU OK", json.dumps(pairs), flush=True)
     scores = data["capability"]
-    reference = json.loads((archive.parents[1] / "reports/capability.json").read_bytes())
+    reference = json.loads((archive.parents[1] / "evidence/acceptance/capability.json").read_bytes())
     assert scores["version"] == baseline["version"]
     for key in ("inputs", "router_revision", "retrieval", "routing", "delta_assisted_minus_baseline"):
         assert scores[key] == reference[key], key
@@ -139,9 +154,9 @@ with tempfile.TemporaryDirectory() as tmp:
     assert run(*command)["results"] == {"index": "skipped", "runtime": "skipped", "extension": "passed"}
     (home / ".local/cpu.zip").write_bytes(b"damaged")
     assert run(*command)["results"]["runtime"] == "passed"
-    ext = home / "knowledge/inputs/gkd/gkd/extension.py"
+    ext = home / "knowledge/datasets/implementations.jsonl"
     original = ext.read_bytes()
-    ext.write_bytes(original + b"\n")
+    dataset("implementations", "gkd/extension.py", "gkd", lambda text: text + "\n")
     promoted = "promoted" in baseline["reviews"].values()
     if not promoted:
         assert run(*command)["results"] == {"index": "skipped", "runtime": "passed", "extension": "passed"}
@@ -175,9 +190,9 @@ with tempfile.TemporaryDirectory() as tmp:
     assert run("engine", "compare", "godot", "filament", skill=True)["common"] == ["A11-GGX", "A22-TAA"]
     assert run("research", "status", skill=True)["evidence_check"] == "snapshot"
     assert run("research", "plan", skill=True)["total"] == 10
-    evidence = home / "knowledge/inputs/gif/docs/test-report.txt"
+    evidence = home / "knowledge/datasets/implementations.jsonl"
     original = evidence.read_bytes()
-    evidence.write_bytes(original + b" ")
+    dataset("implementations", "docs/test-report.txt", "gif", lambda text: text + " ")
     assert [r["record_id"] for r in run("research", "status")["needs_revalidation"]] == ["EVD-0086"]
     evidence.write_bytes(original)
     print("offline engineering and changed research evidence OK", flush=True)
@@ -201,7 +216,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert run("workspace", "verify") == baseline
     print("standalone evolution and rollback OK", flush=True)
     before = db.read_bytes()
-    source = next((home / "knowledge/inputs/gkd/knowledge").glob("D*/GKU-*.json"))
+    source = home / "knowledge/datasets/concepts.jsonl"
     source.write_bytes(source.read_bytes() + b" ")
     assert "交付文件已变化" in run("workspace", "verify", fail=True)["error"]
     assert db.read_bytes() == before

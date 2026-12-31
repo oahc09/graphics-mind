@@ -6,10 +6,12 @@ from pathlib import Path
 import tempfile
 import zipfile
 
-from migration.sources import DEFAULTS, HOME, check, digest, packed
+from migration.sources import HOME, check, digest, packed
 from . import index
 
 NAME = "graphics-mind"
+FILES = ("SKILL.md", "agents/openai.yaml", "scripts/run.py")
+SOURCES = tuple(f"skills/{NAME}/{name}" for name in FILES)
 ARCHIVE = HOME / "dist" / (NAME + ".zip")
 STAMP = "install.json"
 
@@ -25,14 +27,15 @@ def bundle(roots, require_promoted=False):
         from .audit import cycles
         check(not any(cycles(src.edges) for src in sources.values()), "仍存在依赖环")
     with closing(index.snapshot()) as db:
+        index.check_lessons(db)
         check(index.meta(db, "manifest") == fresh, "索引与输入不一致，请先 index rebuild")
         check(db.execute("PRAGMA integrity_check").fetchone()[0] == "ok", "索引损坏")
     data = {"core/.local/mind.sqlite": index.DB.read_bytes(),
             "core/offline.json": packed(dict(version=fresh["version"], scope="local-only", reviews=statuses(fresh)))}
     data.update({"core/planners/" + name: body for name, body in files(roots["gkd"]).items()})
-    for name in ("SKILL.md", "scripts/run.py"):
+    for name in FILES:
         data[name] = (HOME / "skills" / NAME / name).read_bytes()
-    data["core/registry/learning/shadows.json"] = (HOME / "registry/learning/shadows.json").read_bytes()
+    data["core/registry/learning/lessons.jsonl"] = index.LESSONS.read_bytes()
     for folder in ("mind", "migration"):
         for p in sorted((HOME / folder).glob("*.py")):
             data["core/" + folder + "/" + p.name] = p.read_bytes()
@@ -89,7 +92,7 @@ def manage(action, destination, roots, require_promoted=False):
     parent = destination.resolve()
     target = parent / NAME
     check(not target.is_symlink() and target.resolve() == target, "安装位置不能是链接")
-    for protected in [HOME, *roots.values(), *DEFAULTS.values()]:
+    for protected in [HOME, *(r for r in roots.values() if isinstance(r, Path))]:
         p = protected.resolve()
         check(not target.is_relative_to(p) and not p.is_relative_to(target), "目标与源项目重叠")
     owner = digest(os.path.normcase(str(HOME)).encode())

@@ -49,6 +49,16 @@ class Learning(unittest.TestCase):
         self.assertEqual(len(result["summary"]), 5)
         self.assertFalse(self.db.exists())
 
+    def test_topic_variants(self):
+        bank = learning.catalog()
+        for topic, answers in {"GGX": ("0.36", "1/4"), "IBL": ("6%", "B"),
+                               "TAA": ("0.7", "C"), "VSM": ("4%", "0.2")}.items():
+            for variant, value in enumerate(answers):
+                turn = learning.transient(bank, "start", topic=topic, alternate=variant)
+                result = learning.transient(bank, "answer", turn["cursor"], value)
+                self.assertTrue(result["done"])
+                self.assertEqual(result["feedback"]["outcome"], "independent")
+
     def test_local_invalidation(self):
         bank = learning.catalog()
         state = learning.start(bank, [])

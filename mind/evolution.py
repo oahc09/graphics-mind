@@ -229,10 +229,11 @@ def regression(c, manifest, roots):
         comparison = runner.compare_lab(row["run_id"])
         runner.check_comparison(comparison)
         check(not comparison["blockers"], "关联实验有未完成项")
-        row["sha256"] = digest((runner.RUNS / row["run_id"] / "record.json").read_bytes())
+        row["sha256"] = digest(runner.store.record_bytes(row["run_id"]))
         if spec["type"] == "algorithm" and row["key"] == spec["lab"]:
             result["comparison"] = evolution_types.compare(spec, runner.read_run(row["run_id"], "lab"))
     check(spec["type"] != "algorithm" or "comparison" in result, "缺少独立对照结果")
+    runner.store.publish(row["run_id"] for row in result["runs"])
     return result
 
 

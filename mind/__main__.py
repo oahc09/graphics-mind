@@ -56,7 +56,8 @@ def parser():
     ggx.add_argument("action", choices=["verify"])
     ggx.add_argument("--json", action="store_true")
     workspace = cmds.add_parser("workspace")
-    workspace.add_argument("action", choices=["build", "init", "verify", "import", "recover", "evidence"])
+    workspace.add_argument("action", choices=["build", "init", "verify", "import", "recover", "evidence", "archive"])
+    workspace.add_argument("--run-id", action="append")
     for source in DEFAULTS:
         workspace.add_argument("--" + source + "-root", type=Path)
     workspace.add_argument("--json", action="store_true")
@@ -208,10 +209,15 @@ def run(args):
     elif args.cmd == "workspace":
         from .workspace import manage, import_inputs
         check(not offline, "只读 Skill 不支持维护")
+        check(not args.run_id or args.action == "archive", "--run-id 仅用于归档")
         if args.action == "import":
             check(args.gif_root and args.gkd_root, "需要 --gif-root 与 --gkd-root")
             return import_inputs(dict(gif=args.gif_root, gkd=args.gkd_root))
         check(not args.gif_root and not args.gkd_root, "外部目录仅用于 workspace import")
+        if args.action == "archive":
+            from . import evidence
+            check(args.run_id, "请指定 --run-id")
+            return evidence.publish(args.run_id)
         return manage(args.action, roots)
     elif args.cmd == "skill":
         from .skill import manage
@@ -284,6 +290,10 @@ def run(args):
     check(not absent or args.snapshot, f"缺少来源 {absent}，{RESTORE}，可用 --snapshot 查询上次快照")
     with closing(index.snapshot()) as db:
         m = index.meta(db, "manifest")
+        if not offline and args.cmd in ("knowledge", "algorithm", "graph") and not args.snapshot:
+            from migration.datasets import Dataset
+            if all(isinstance(r, Dataset) for r in roots.values()):
+                index.check_datasets(db)
         from .domains import ACTIVE, saved, anchor
         if not offline and ACTIVE.exists():
             check(saved() == anchor(m), "索引与活动清单不一致，请核对后执行 workspace recover")
@@ -402,8 +412,19 @@ def run(args):
             if args.action == "get":
                 result.update(index.lookup(db, m, query))
             elif args.action == "trace":
-                result.update(index.trace(db, query, getattr(args, "depth", 1),
-                                          getattr(args, "rel", ""), getattr(args, "direction", "both")))
+                options = getattr(args, "depth", 1), getattr(args, "rel", ""), getattr(args, "direction", "both")
+                topic = query.upper().removeprefix("TOPIC-")
+                ids = m["mapping"].get(topic)
+                if ids:
+                    check(ids["domain"] not in withheld, "该专题已隔离")
+                    nodes = [ids["gif"], ids["gkd"], *ids["variants"]]
+                    graphs = [index.trace(db, node, *options) for node in nodes]
+                    edges = {(e["origin"]["source"], e["start"], e["relation"], e["end"]):e
+                             for graph in graphs for e in graph["edges"]}
+                    result.update(node=topic, roots=nodes, edges=list(edges.values()),
+                                  paths=[p for graph in graphs for p in graph["paths"]])
+                else:
+                    result.update(index.trace(db, query, *options))
             else:
                 term = '"' + query.replace('"', '""') + '"'
                 rows = db.execute("SELECT source,id,title FROM search WHERE search MATCH ? ORDER BY rank LIMIT ?",

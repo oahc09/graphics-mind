@@ -19,6 +19,11 @@ def verify(root):
         for field in ("goal", "prompt", "feedback", "sources"):
             assert cli[field] == offline[field], field
     assert cli["goal"] == "radius" and cli["feedback"]["outcome"] == "independent"
+    for args in (("start", "--topic", "TAA"), ("read", "--record", "gkd:GAMES202-Final"),
+                 ("read", "--record", "LAB-004")):
+        local = run(home, "learn", *args)
+        offline = run(skill, "learn", *args, skill=True)
+        assert local["prompt"] == offline["prompt"] and local.get("notes") == offline.get("notes")
     run(skill, "learn", "start", "--save", skill=True, fail=True)
     run(skill, "doctor", skill=True)
     assert not list(skill.rglob("learning.sqlite*")) and not list(home.rglob("learning.sqlite*"))

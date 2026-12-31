@@ -6,6 +6,7 @@ from pathlib import Path
 import sqlite3
 import tempfile
 
+from migration import datasets
 from migration.sources import HOME, check, collect, digest, packed
 from . import domains
 
@@ -54,6 +55,35 @@ def snapshot(path=DB):
 
 def meta(db, name):
     return json.loads(db.execute("SELECT value FROM meta WHERE key=?", (name,)).fetchone()[0])
+
+
+LESSONS = HOME / "registry/learning/lessons.jsonl"
+
+
+def lesson_rows(raw):
+    seen = set()
+    for line in raw.splitlines():
+        row = json.loads(line, object_pairs_hook=datasets.unique)
+        key, group, body = row["id"], row["group"], row["body"]
+        check(isinstance(key, str) and key and key not in seen and group in ("shadows", "topics")
+              and isinstance(body, dict) and {"topic", "lab", "questions", "review", "basis", "sources"} <= body.keys(),
+              f"教学目标重复或格式异常 {key}")
+        seen.add(key)
+        yield key, group, body
+    check(seen, "缺少教学目标")
+
+
+def check_lessons(db):
+    row = db.execute("SELECT value FROM meta WHERE key='lessons'").fetchone()
+    check(row and json.loads(row[0]) == digest(LESSONS.read_bytes()),
+          "题库与索引不一致，请执行 python -B -m mind index rebuild")
+
+
+def check_datasets(db):
+    check_lessons(db)
+    row = db.execute("SELECT value FROM meta WHERE key='datasets'").fetchone()
+    check(row and json.loads(row[0]) == datasets.fingerprint(),
+          "JSONL 数据集与索引不一致，请执行 python -B -m mind index rebuild")
 
 
 def run_baseline(run):
@@ -194,11 +224,26 @@ def rebuild(roots, path=DB, histories=None, expected=None, recovery=None):
                 CREATE TABLE meta(key TEXT PRIMARY KEY, value BLOB);
                 CREATE TABLE docs(source TEXT, id TEXT COLLATE NOCASE, row BLOB, data BLOB,
                                   PRIMARY KEY(source,id));
+                CREATE INDEX docs_by_id ON docs(id);
+                CREATE VIEW knowledge AS SELECT id,
+                    json_extract(CAST(row AS TEXT),'$.kind') AS kind,
+                    coalesce(json_extract(CAST(data AS TEXT),'$.title'),
+                             json_extract(CAST(data AS TEXT),'$.name')) AS title,
+                    json_extract(CAST(data AS TEXT),'$.domain') AS domain,
+                    source, row AS origin, data AS body FROM docs
+                    WHERE json_extract(CAST(row AS TEXT),'$.relative_path') LIKE 'knowledge/%';
                 CREATE VIRTUAL TABLE search USING fts5(source UNINDEXED, id, title, body);
                 CREATE TABLE edges(source TEXT, start TEXT, relation TEXT, end TEXT, row BLOB);
+                CREATE TABLE lessons(id TEXT PRIMARY KEY, subject TEXT, body BLOB);
                 CREATE TABLE labs(id TEXT PRIMARY KEY, row BLOB, results BLOB);
             """)
+            raw = LESSONS.read_bytes()
+            db.executemany("INSERT INTO lessons VALUES(?,?,?)",
+                           ((key, group, packed(body)) for key, group, body in lesson_rows(raw)))
+            db.execute("INSERT INTO meta VALUES('lessons',?)", (packed(digest(raw)),))
             db.execute("INSERT INTO meta VALUES('manifest',?)", (packed(manifest),))
+            if all(isinstance(r, datasets.Dataset) for r in roots.values()):
+                db.execute("INSERT INTO meta VALUES('datasets',?)", (packed(datasets.snapshot()[0]),))
             for s, src in sources.items():
                 db.executemany("INSERT INTO labs VALUES(?,?,?)",
                                ((k, packed(r), packed(d)) for k, (r, d) in src.labs.items()))
@@ -218,6 +263,8 @@ def rebuild(roots, path=DB, histories=None, expected=None, recovery=None):
         for s, src in sources.items():
             for rel, sha in src.files.items():
                 check(digest((src.root / rel).read_bytes()) == sha, f"构建时来源变化 {s}:{rel}")
+        if any(isinstance(r, datasets.Dataset) for r in roots.values()):
+            datasets.unchanged()
         check(mappings() == manifest["mapping"], "构建时映射已变化")
         check(domains.state(path) == before, "构建时活动版本已变化")
         for name, history in {**before, **manifest["domains"]}.items():
@@ -226,8 +273,10 @@ def rebuild(roots, path=DB, histories=None, expected=None, recovery=None):
 
 
 def record(db, key, source=None):
-    hits = db.execute("SELECT row,data FROM docs WHERE id=? AND (? IS NULL OR source=?)",
-                      (key, source, source)).fetchall()
+    if source is None:
+        hits = db.execute("SELECT row,data FROM docs WHERE id=?", (key,)).fetchall()
+    else:
+        hits = db.execute("SELECT row,data FROM docs WHERE source=? AND id=?", (source, key)).fetchall()
     check(hits, f"未找到知识 {key}")
     check(len(hits) == 1, f"ID 重名，请指定来源 {[json.loads(r)['source'] + ':' + key for r, _ in hits]}")
     row, data = hits[0]
@@ -237,7 +286,9 @@ def record(db, key, source=None):
 def lookup(db, manifest, query):
     prefix, sep, key = query.partition(":")
     source, key = (prefix.lower(), key) if sep else (None, query)
-    key = key.upper()
+    # Course IDs such as GAMES202-Final have case-sensitive suffixes.
+    if not source or not db.execute("SELECT 1 FROM docs WHERE source=? AND id=?", (source, key)).fetchone():
+        key = key.upper()
     mappings = manifest["mapping"]
     topic = key.removeprefix("TOPIC-") if not source else None
     if topic in mappings:

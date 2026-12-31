@@ -28,10 +28,7 @@ def run(home, *args, fail=False):
 
 def verify(home):
     for folder in ("mind", "migration", "registry", "knowledge", "evidence"):
-        shutil.copytree(HOME / folder, home / folder, ignore=shutil.ignore_patterns("__pycache__", "*.sqlite*"))
-    (home / "reports").mkdir()
-    for name in ("cpu-acceptance.json", "gpu-acceptance.json"):
-        shutil.copyfile(HOME / "reports" / name, home / "reports" / name)
+        shutil.copytree(HOME / folder, home / folder, ignore=shutil.ignore_patterns("__pycache__", "*.sqlite*", "inputs", "runs"))
     active = home / "knowledge/active.json"
     saved = json.loads(active.read_bytes())["active"]
     assert run(home, "index", "rebuild")["version"] == saved["version"]
@@ -51,12 +48,11 @@ def verify(home):
     ledger = home / "knowledge/reviews" / domain / saved["domains"][domain][-1]
     approval = next(ledger.glob("000002-*.json"))
     signed = json.loads(next(ledger.glob("000001-*.json")).read_bytes())["proof"]
-    report = json.loads((home / "reports/cpu-acceptance.json").read_bytes())
+    report = json.loads((home / "evidence/acceptance/cpu-acceptance.json").read_bytes())
     lab = next(r for r in report["runs"] if r["key"] in signed)
-    folder = home / "evidence/runs" / lab["run_id"]
-    record = folder / "record.json"
-    image = next(folder / a["path"] for a in json.loads(record.read_bytes())["artifacts"]
-                 if a["path"].endswith(".png"))
+    record = next(p for p in (home / "evidence/records").glob("*/lab.jsonl")
+                  if lab["run_id"].encode() in p.read_bytes())
+    image = record.with_name("images.zip")
     for label, path in (("approval", approval), ("record", record), ("image", image)):
         original = path.read_bytes()
         try:

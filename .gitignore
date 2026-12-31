@@ -1,7 +1,8 @@
 __pycache__/
 *.pyc
 .local/
-reports/inventory.json
-reports/assets.json
+/reports/
+/web/studio.png
+/web/topics.png
 dist/
 /knowledge/inputs/

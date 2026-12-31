@@ -6,21 +6,26 @@ import json
 import re
 import uuid
 
-from migration.sources import HOME, check, digest, packed
+from migration.sources import check, digest, packed
 from . import index, domains
 
-BANK = HOME / "registry/learning/shadows.json"
+TOPICS = ("PCF", "PCSS", "VSM", "GGX", "IBL", "TAA")
 ACTIONS = ("answer", "hint", "show", "skip")
 COURSE = "GAMES202"
 LESSONS = ("GAMES202-RTR-01", "GAMES202-RTR-02", "GAMES202-HW1")
 
 
-def catalog(demo=False):
-    bank = json.loads(BANK.read_bytes())
-    for key, g in bank.items():
+def pin_lessons(bank):
+    for g in bank.values():
         pin = g.pop("review")
         g["pin"] = pin if pin == digest(packed(g)) else None
+
+
+def catalog(demo=False):
     if demo:
+        bank = {key: body for key, group, body in index.lesson_rows(index.LESSONS.read_bytes())
+                if group == "shadows"}
+        pin_lessons(bank)
         from .demo import experiment
         check(experiment()["radius_texels"]["PCSS"] == 3, "示例依据变化")
         bank.pop("control")
@@ -28,6 +33,9 @@ def catalog(demo=False):
             g.update(sources=["DEMO-01"], observation="一维教学示例，不计入课程进度")
         return bank
     with closing(index.snapshot()) as db:
+        index.check_lessons(db)
+        bank = {key: json.loads(body) for key, body in db.execute("SELECT id, body FROM lessons ORDER BY rowid")}
+        pin_lessons(bank)
         m = index.meta(db, "manifest")
         if domains.ACTIVE.exists():
             check(domains.saved() == domains.anchor(m), "当前快照不一致，请先核对活动版本")
@@ -39,7 +47,7 @@ def catalog(demo=False):
             check(g["sources"] == [ids["gif"], ids["gkd"], lab] and lab in ids["labs"], "引用不匹配")
             docs = [index.record(db, ids[s], s) for s in ("gif", "gkd")]
             review = m.get("reviews", {}).get(ids["domain"], {})
-            check(review.get("status") not in ("revoked", "rejected"), "阴影内容已隔离")
+            check(review.get("status") not in ("revoked", "rejected"), "专题内容已隔离")
             row = db.execute("SELECT results FROM labs WHERE id=?", (lab,)).fetchone()
             check(row, "缺少实验记录")
             result = json.loads(row[0])
@@ -47,6 +55,14 @@ def catalog(demo=False):
             if (actual != g["basis"] or review.get("status") != "promoted" or
                     any(d["origin"].get("review_status") != "promoted" for d in docs)):
                 g["pin"] = None
+                continue
+            if g["topic"] not in TOPICS[:2]:
+                g["observation"] = f"延伸观察 · {lab}，" + {
+                    "GGX": "固定视角，对比不同粗糙度的能量记录。",
+                    "VSM": "比较可见率均值，均值无法定位漏光位置。",
+                    "TAA": "同时对比闪烁和平均误差，检查历史裁剪的影响。",
+                    "IBL": "对比 split_sum 与参考值，注意入射条件。"
+                }[g["topic"]]
                 continue
             metrics = result["metrics"]
             g["observation"] = ("历史 CPU 对照 · LAB-05 的 PCF 半径从 1 到 2，边缘宽度从 "
@@ -93,10 +109,15 @@ def start(bank, history, lesson=LESSONS[1], minutes=10, review=False, topic=None
     check(lesson in LESSONS and 1 <= minutes <= 60, "讲次或时间无效")
     status = progress(bank, history)
     goals = list(bank)
-    if topic == "PCF" or lesson == LESSONS[0]:
+    if topic in TOPICS[2:]:
+        goals = [k for k in bank if bank[k]["topic"] == topic]
+        lesson = "TOPIC-" + topic
+    elif topic == "PCF" or lesson == LESSONS[0]:
         goals = ["visibility"]
     elif lesson == LESSONS[2]:
         goals = ["control"]
+    elif not review or topic:
+        goals = ["visibility", "radius", "control"]
     goals = [k for k in goals if k in bank]
     if review:
         goals = [k for k in goals if status[k]["last"] is not None and status[k]["ready"]]
@@ -173,10 +194,10 @@ def view(bank, state, feedback=None):
     if state["queue"]:
         g, q = current(bank, state)
         out.update(goal=state["queue"][0]["goal"], title=g["title"], prompt=q["prompt"],
-                   hints=q["hints"][:state["hints"]], sources=g["sources"])
+                   choice=isinstance(q["answer"], str), hints=q["hints"][:state["hints"]], sources=g["sources"])
     else:
         out.update(summary=[(e["goal"], e["outcome"]) for e in state["events"]],
-                   next="固定光源，改变接收面距离并比较半影宽度。下次用另一道题复核。")
+                   next="回到关联资料，固定其他条件，预测改变一个参数的影响。下次换一道题复核。")
     return out
 
 
@@ -184,7 +205,11 @@ def transient(bank, action, token="", value="", **options):
     """An untrusted cursor for Web/Skill. No access to the progress store."""
     feedback = None
     if action == "start":
+        alternate = options.pop("alternate", False)
         state = start(bank, [], **options)
+        if alternate:
+            for item in state["queue"]:
+                item["variant"] = 1
     else:
         from base64 import urlsafe_b64decode
         check(0 < len(token) <= 4096, "需要上一步的 --cursor")
@@ -212,13 +237,14 @@ def transient(bank, action, token="", value="", **options):
 
 def parser(cmds):
     from pathlib import Path
-    cmd = cmds.add_parser("learn", help="GAMES202 实时阴影陪练")
-    cmd.add_argument("action", choices=["start", *ACTIONS, "resume", "status", "review", "export", "restore", "clear"])
+    cmd = cmds.add_parser("learn", help="图形学专题陪练与资料自测")
+    cmd.add_argument("action", choices=["read", "start", *ACTIONS, "resume", "status", "review", "export", "restore", "clear"])
     cmd.add_argument("--json", action="store_true")
     cmd.add_argument("--save", action="store_true")
     cmd.add_argument("--course", choices=[COURSE], default=COURSE)
     cmd.add_argument("--lesson", choices=LESSONS)
-    cmd.add_argument("--topic", choices=["PCF", "PCSS"])
+    cmd.add_argument("--topic", choices=TOPICS)
+    cmd.add_argument("--record", help="资料自测，如 gkd:GAMES202-RTR-02 或 LAB-004")
     cmd.add_argument("--mode", choices=["study", "debug"], default="study")
     cmd.add_argument("--minutes", type=int, default=10)
     cmd.add_argument("--session")
@@ -232,6 +258,13 @@ def parser(cmds):
 def run(args, offline):
     import sys
     action = args.action
+    if action == "read":
+        from .study import read
+        check(args.record and not args.demo and not args.save, "请在完整快照指定 --record，资料自测不计分")
+        return read(args.record)
+    check(not args.record, "--record 仅用于 learn read")
+    if args.topic in TOPICS[2:]:
+        check(not args.lesson and args.mode == "study" and not args.demo, "独立专题请勿指定讲次、示例或 debug")
     args.lesson = args.lesson or (LESSONS[2] if args.mode == "debug" else LESSONS[1])
     check(not (args.topic == "PCF" and args.lesson == LESSONS[2]), "HW1 练习使用 PCSS 对照")
     check(not args.save or action == "start", "--save 仅用于开始学习")
@@ -256,7 +289,7 @@ def run(args, offline):
 
     result = invoke()
     if not args.json and sys.stdin.isatty() and action in ("start", "resume", "review"):
-        print("GAMES202 实时阴影 ·", "自动保存" if saved else "本次临时练习")
+        print(result["lesson"], "自动保存" if saved else "本次临时练习")
         while not result["done"]:
             print(result["title"], result["prompt"], *result["sources"])
             if result["hints"]:

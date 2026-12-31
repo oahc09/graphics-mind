@@ -3,9 +3,12 @@ import hashlib
 import json
 from pathlib import Path
 
+from .datasets import Dataset, snapshot, ROOT, GROUPS
+from .native import concept_body
+
 HOME = Path(__file__).resolve().parents[1]
-DEFAULTS = {s: HOME / "knowledge/inputs" / s for s in ("gif", "gkd")}
-RESTORE = "请从完整备份解压并执行 workspace init，或使用 --demo index rebuild 初始化公开示例"
+DEFAULTS = {s: Dataset(s) for s in ("gif", "gkd")}
+RESTORE = "请恢复 knowledge/datasets 后执行 workspace init，或使用 --demo index rebuild"
 
 
 def check(condition, message):
@@ -16,6 +19,11 @@ def check(condition, message):
 def missing(roots):
     result = {}
     for name, root in roots.items():
+        if isinstance(root, Dataset):
+            absent = [key for key in sorted(GROUPS) if not (ROOT / (key + ".jsonl")).is_file()]
+            if absent:
+                result[name] = absent
+            continue
         entry = root / "tools" / (name + ".py")
         paths = [] if entry.is_file() else [str(entry)]
         if not (root / "knowledge").is_dir():
@@ -56,6 +64,18 @@ class Source:
         return row
 
     def knowledge(self):
+        if isinstance(self.root, Dataset):
+            for item in snapshot()[1]["concepts"]:
+                origin = item["origin"]
+                if origin["source"] != self.name:
+                    continue
+                key = item["id"]
+                check(key not in self.docs and item["title"] and key == Path(origin["path"]).stem,
+                      f"重复 ID、缺少标题或路径不匹配 {key}")
+                self.read(origin["path"], binary=True)
+                self.docs[key] = (self.item(key, item["kind"]), concept_body(item))
+            check(self.docs, "缺少知识记录")
+            return
         gif = self.name == "gif"
         for f in sorted(self.root.glob("knowledge/**/*.json" if gif else "knowledge/D*/GKU-*.json")):
             rel = f.relative_to(self.root)
@@ -95,7 +115,7 @@ class Source:
             check(len(edges) == graph["count"], "关系数量不符")
         check(self.docs.keys() <= ids, "正文缺少节点")
         for i, e in enumerate(edges):
-            key = (e["source"], e["rel" if gif else "type"], e["target"])
+            key = (e["source"], e.get("rel", e.get("type")), e["target"])
             check(key[0] in ids and key[2] in ids, f"悬空引用 {key}")
             check(key not in self.edges, f"重复关系 {key}")
             row = self.item(packed(key).decode(), "edge", i, evidence=e.get("note" if gif else "evidence"),

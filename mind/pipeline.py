@@ -12,7 +12,7 @@ from . import report as reporting
 
 STATE = HOME / ".local/pipeline.json"
 CAPABILITY = HOME / "reports/capability.json"
-CPU = HOME / "reports/cpu-acceptance.json"
+CPU = runner.CPU_REPORT
 DEPS = {"index": [], "audit": ["index"], "runtime": ["index"],
         "evidence": ["runtime"], "extension": ["runtime"], "skill": ["audit"],
         "capability": ["index"], "report": ["audit", "capability"],
@@ -41,13 +41,14 @@ def hashes(root, patterns):
 def inputs(name, roots):
     if name == "index":
         if workspace.LOCK.exists() and not index.DB.exists():
-            return json.loads(workspace.LOCK.read_bytes())["version"]
-        return index.verified(roots)[1]["version"]
+            return [json.loads(workspace.LOCK.read_bytes())["version"], digest(index.LESSONS.read_bytes())]
+        return [index.verified(roots)[1]["version"], digest(index.LESSONS.read_bytes())]
     if name == "audit":
         return [hashes(roots["gif"], workspace.GIF_VALIDATION + runner.FILES["gif"]),
                 digest(workspace.read(roots["gkd"], "LICENSE-CONTENT"))]
     if name == "evidence":
-        return [digest(CPU.read_bytes()), runner.environment()]
+        return [digest(CPU.read_bytes()), runner.environment(),
+                hashes(HOME, ("evidence/records/*/*", "evidence/acceptance/gpu-acceptance.json"))]
     if name == "runtime":
         return {s: hashes(root, (*runner.FILES[s], *workspace.EXTRA[s])) for s, root in roots.items()}
     if name == "capability":
@@ -56,7 +57,7 @@ def inputs(name, roots):
         return [date.today().isoformat(), digest(workspace.read(roots["gkd"], reporting.HISTORY)),
                 digest(packed(gpu.verify(roots["gif"]))) if gpu.REPORT.exists() else None]
     if name == "skill":
-        return [hashes(HOME, ("skills/graphics-mind/SKILL.md", "skills/graphics-mind/scripts/run.py", "registry/learning/*.json")),
+        return [hashes(HOME, (*skill.SOURCES, "registry/learning/*.jsonl")),
                 hashes(roots["gkd"], adapters.FILES + ("LICENSE-CODE",))]
     if name == "workspace":
         return [hashes(HOME, workspace.LOCAL), {s: digest(workspace.read(root, f"tools/{s}.py"))
@@ -72,10 +73,11 @@ def outputs(name, result):
     elif name == "report":
         paths = [reporting.SUMMARY, reporting.PAGE, reporting.ARCHIVE, reporting.ARCHIVE.with_suffix(".zip.sha256")]
     elif name in ("extension", "evidence"):
-        paths = []
+        runs = {}
         for run in result["runs"]:
             runner.read_run(run["run_id"], run["kind"])
-            paths.append(runner.RUNS / run["run_id"] / "record.json")
+            runs["run:" + run["run_id"]] = digest(runner.store.record_bytes(run["run_id"]))
+        return runs
     else:
         paths = [{"runtime": runner.RUNTIME, "audit": audit.REPORT,
                   "capability": CAPABILITY}[name]]
@@ -121,10 +123,10 @@ def execute(name, roots):
             if item["kind"] == "lab":
                 check(index.run_baseline(rec)[0] == current_labs[rec["key"]], "实验输入已变化，需复跑")
                 runner.check_comparison(runner.compare_lab(item["run_id"]))
-            path = runner.RUNS / item["run_id"] / "record.json"
+            raw = runner.store.record_bytes(item["run_id"])
             check(rec["key"] == item["key"] and rec["status"] == item["status"]
                   and rec["index_version"] == report["index_version"] and rec["runtime"] == report["runtime"]
-                  and digest(path.read_bytes()) == item["sha256"], f"历史证据不一致 {key}")
+                  and digest(raw) == item["sha256"], f"历史证据不一致 {key}")
         check(not expected, f"缺少历史证据 {sorted(expected)}")
         return dict(runs=report["runs"], historical=True, environment=workspace.evidence(roots))
     if name == "extension":
@@ -173,7 +175,7 @@ def run(names, roots, resume, state):
             result = execute(name, roots)
             check(not result.get("failed"), f"{name} 存在未通过的校验，请检查审计报告")
             if name == "index":
-                check(result["version"] == basis, "建库过程中输入版本变化，请重新运行")
+                check([result["version"], digest(index.LESSONS.read_bytes())] == basis, "建库过程中输入版本变化，请重新运行")
             if name != "index":
                 check(basis == inputs(name, roots), f"{name} 构建时输入发生变化")
             task.update(status="passed", result=result, outputs=outputs(name, result))

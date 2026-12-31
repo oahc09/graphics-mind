@@ -1,5 +1,5 @@
-# Ordinary runs and intermediate snapshots stay local. Existing tracked evidence
-# remains versioned. For new published evidence, explicitly include the run's
-# record, its artifacts and the matching baseline after verifying references.
+# Legacy scratch runs and intermediate baselines stay local.
+# Publish selected runs with workspace archive. Commit complete records batches.
+/records/.writing-*/
 /runs/*
 /baselines/*.json

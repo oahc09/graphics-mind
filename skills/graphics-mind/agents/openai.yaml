@@ -1,0 +1,6 @@
+interface:
+  display_name: "Graphics Mind"
+  short_description: "离线查询图形学算法、诊断渲染问题、比较技术方案并进行专题陪练和随读自测"
+  default_prompt: "使用 $graphics-mind 比较 PCF 与 PCSS 的适用条件，列出实验依据和移动端需要实测的指标。"
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,165 @@
+{"source":"gif","from":"EV-01","relation":"EXTENDS","to":"A11-GGX","evidence":"evolution timeline covers"}
+{"source":"gif","from":"EV-01","relation":"EXTENDS","to":"A12-FRESNEL","evidence":"evolution timeline covers"}
+{"source":"gif","from":"EV-01","relation":"EXTENDS","to":"A11-DISNEY","evidence":"evolution timeline covers"}
+{"source":"gif","from":"EV-01","relation":"EXTENDS","to":"A11-VNDF","evidence":"evolution timeline covers"}
+{"source":"gif","from":"EV-02","relation":"EXTENDS","to":"A13-PRT","evidence":"evolution timeline covers"}
+{"source":"gif","from":"EV-02","relation":"EXTENDS","to":"A13-DDGI","evidence":"evolution timeline covers"}
+{"source":"gif","from":"EV-02","relation":"EXTENDS","to":"A15-IBL","evidence":"evolution timeline covers"}
+{"source":"gif","from":"EV-02","relation":"EXTENDS","to":"A17-PATHTRACE","evidence":"evolution timeline covers"}
+{"source":"gif","from":"EV-02","relation":"EXTENDS","to":"A13-RADIOSITY","evidence":"evolution timeline covers"}
+{"source":"gif","from":"EV-03","relation":"EXTENDS","to":"A08-EDGE","evidence":"evolution timeline covers"}
+{"source":"gif","from":"EV-03","relation":"EXTENDS","to":"A14-CSM","evidence":"evolution timeline covers"}
+{"source":"gif","from":"EV-03","relation":"EXTENDS","to":"A09-HIZ","evidence":"evolution timeline covers"}
+{"source":"gif","from":"EV-03","relation":"EXTENDS","to":"A38-PROJECTION","evidence":"evolution timeline covers"}
+{"source":"gif","from":"EV-04","relation":"EXTENDS","to":"EP01","evidence":"evolution timeline covers"}
+{"source":"gif","from":"EV-04","relation":"EXTENDS","to":"EP10","evidence":"evolution timeline covers"}
+{"source":"gif","from":"EV-04","relation":"EXTENDS","to":"A10-BATCH","evidence":"evolution timeline covers"}
+{"source":"gif","from":"EV-04","relation":"EXTENDS","to":"EP07","evidence":"evolution timeline covers"}
+{"source":"gif","from":"EV-05","relation":"EXTENDS","to":"A22-MSAA","evidence":"evolution timeline covers"}
+{"source":"gif","from":"EV-05","relation":"EXTENDS","to":"A22-FXAA","evidence":"evolution timeline covers"}
+{"source":"gif","from":"EV-05","relation":"EXTENDS","to":"A22-TAA","evidence":"evolution timeline covers"}
+{"source":"gif","from":"EV-05","relation":"EXTENDS","to":"A23-UPSCALE","evidence":"evolution timeline covers"}
+{"source":"gif","from":"EV-06","relation":"EXTENDS","to":"A33-WINDING","evidence":"evolution timeline covers"}
+{"source":"gif","from":"EV-06","relation":"EXTENDS","to":"A33-STROKE","evidence":"evolution timeline covers"}
+{"source":"gif","from":"EV-06","relation":"EXTENDS","to":"A35-SDF","evidence":"evolution timeline covers"}
+{"source":"gif","from":"EV-06","relation":"EXTENDS","to":"A35-MSDF","evidence":"evolution timeline covers"}
+{"source":"gif","from":"EV-07","relation":"EXTENDS","to":"EP01","evidence":"evolution timeline covers"}
+{"source":"gif","from":"EV-07","relation":"EXTENDS","to":"EP02","evidence":"evolution timeline covers"}
+{"source":"gif","from":"EV-07","relation":"EXTENDS","to":"EP07","evidence":"evolution timeline covers"}
+{"source":"gif","from":"EV-08","relation":"EXTENDS","to":"A30-PBD","evidence":"evolution timeline covers"}
+{"source":"gif","from":"EV-08","relation":"EXTENDS","to":"A30-XPBD","evidence":"evolution timeline covers"}
+{"source":"gif","from":"EV-08","relation":"EXTENDS","to":"A30-SPH","evidence":"evolution timeline covers"}
+{"source":"gif","from":"EV-08","relation":"EXTENDS","to":"A32-SKINNING","evidence":"evolution timeline covers"}
+{"source":"gif","from":"EV-09","relation":"EXTENDS","to":"A17-PATHTRACE","evidence":"evolution timeline covers"}
+{"source":"gif","from":"EV-09","relation":"EXTENDS","to":"A38-SPLATTING","evidence":"evolution timeline covers"}
+{"source":"gif","from":"EV-09","relation":"EXTENDS","to":"A39-NERF","evidence":"evolution timeline covers"}
+{"source":"gif","from":"EV-09","relation":"EXTENDS","to":"A15-IBL","evidence":"evolution timeline covers"}
+{"source":"gif","from":"EV-10","relation":"EXTENDS","to":"SH-01","evidence":"evolution timeline covers"}
+{"source":"gif","from":"EV-10","relation":"EXTENDS","to":"SH-07","evidence":"evolution timeline covers"}
+{"source":"gif","from":"EV-10","relation":"EXTENDS","to":"E11","evidence":"evolution timeline covers"}
+{"source":"gif","from":"EV-10","relation":"EXTENDS","to":"E12","evidence":"evolution timeline covers"}
+{"source":"gif","from":"A14-VSM","relation":"ALTERNATIVE_TO","to":"A14-PCF","evidence":"alternative approach"}
+{"source":"gif","from":"A14-PCF","relation":"ALTERNATIVE_TO","to":"A14-VSM","evidence":"alternative approach"}
+{"source":"gif","from":"A14-VSM","relation":"ALTERNATIVE_TO","to":"A14-EVSM","evidence":"alternative approach"}
+{"source":"gif","from":"A14-EVSM","relation":"ALTERNATIVE_TO","to":"A14-VSM","evidence":"alternative approach"}
+{"source":"gif","from":"A14-PCSS","relation":"ALTERNATIVE_TO","to":"A14-PCF","evidence":"alternative approach"}
+{"source":"gif","from":"A14-PCF","relation":"ALTERNATIVE_TO","to":"A14-PCSS","evidence":"alternative approach"}
+{"source":"gif","from":"A21-GAUSSIAN","relation":"ALTERNATIVE_TO","to":"A21-KAWASE","evidence":"alternative approach"}
+{"source":"gif","from":"A21-KAWASE","relation":"ALTERNATIVE_TO","to":"A21-GAUSSIAN","evidence":"alternative approach"}
+{"source":"gif","from":"A28-GERSTNER","relation":"ALTERNATIVE_TO","to":"A28-FFT-OCEAN","evidence":"alternative approach"}
+{"source":"gif","from":"A28-FFT-OCEAN","relation":"ALTERNATIVE_TO","to":"A28-GERSTNER","evidence":"alternative approach"}
+{"source":"gif","from":"A35-SDF","relation":"ALTERNATIVE_TO","to":"A35-MSDF","evidence":"alternative approach"}
+{"source":"gif","from":"A35-MSDF","relation":"ALTERNATIVE_TO","to":"A35-SDF","evidence":"alternative approach"}
+{"source":"gif","from":"A16-WEIGHTED-OIT","relation":"ALTERNATIVE_TO","to":"A16-DEPTH-PEELING","evidence":"alternative approach"}
+{"source":"gif","from":"A16-DEPTH-PEELING","relation":"ALTERNATIVE_TO","to":"A16-WEIGHTED-OIT","evidence":"alternative approach"}
+{"source":"gif","from":"A22-MSAA","relation":"ALTERNATIVE_TO","to":"A22-TAA","evidence":"alternative approach"}
+{"source":"gif","from":"A22-TAA","relation":"ALTERNATIVE_TO","to":"A22-MSAA","evidence":"alternative approach"}
+{"source":"gif","from":"A22-FXAA","relation":"ALTERNATIVE_TO","to":"A22-TAA","evidence":"alternative approach"}
+{"source":"gif","from":"A22-TAA","relation":"ALTERNATIVE_TO","to":"A22-FXAA","evidence":"alternative approach"}
+{"source":"gif","from":"A30-PBD","relation":"ALTERNATIVE_TO","to":"A30-XPBD","evidence":"alternative approach"}
+{"source":"gif","from":"A30-XPBD","relation":"ALTERNATIVE_TO","to":"A30-PBD","evidence":"alternative approach"}
+{"source":"gif","from":"A11-GGX","relation":"ALTERNATIVE_TO","to":"A11-PHONG","evidence":"alternative approach"}
+{"source":"gif","from":"A11-PHONG","relation":"ALTERNATIVE_TO","to":"A11-GGX","evidence":"alternative approach"}
+{"source":"gif","from":"A24-TONEMAP","relation":"ALTERNATIVE_TO","to":"A24-SRGB","evidence":"alternative approach"}
+{"source":"gif","from":"A24-SRGB","relation":"ALTERNATIVE_TO","to":"A24-TONEMAP","evidence":"alternative approach"}
+{"source":"gif","from":"A11-GGX","relation":"ALTERNATIVE_TO","to":"A11-DISNEY","evidence":"alternative approach"}
+{"source":"gif","from":"A11-DISNEY","relation":"ALTERNATIVE_TO","to":"A11-GGX","evidence":"alternative approach"}
+{"source":"gif","from":"A33-WINDING","relation":"ALTERNATIVE_TO","to":"A33-COVERAGE","evidence":"alternative approach"}
+{"source":"gif","from":"A33-COVERAGE","relation":"ALTERNATIVE_TO","to":"A33-WINDING","evidence":"alternative approach"}
+{"source":"gif","from":"A14-PCF","relation":"APPROXIMATES","to":"G18","evidence":"approximation of theory/reference"}
+{"source":"gif","from":"A21-KAWASE","relation":"APPROXIMATES","to":"A21-GAUSSIAN","evidence":"approximation of theory/reference"}
+{"source":"gif","from":"A22-FXAA","relation":"APPROXIMATES","to":"G03","evidence":"approximation of theory/reference"}
+{"source":"gif","from":"A15-IBL","relation":"APPROXIMATES","to":"G05","evidence":"approximation of theory/reference"}
+{"source":"gif","from":"A11-GGX","relation":"APPROXIMATES","to":"G07","evidence":"approximation of theory/reference"}
+{"source":"gif","from":"A12-SMITH","relation":"APPROXIMATES","to":"G07","evidence":"approximation of theory/reference"}
+{"source":"gif","from":"A16-WEIGHTED-OIT","relation":"APPROXIMATES","to":"G11","evidence":"approximation of theory/reference"}
+{"source":"gif","from":"A27-ATMOSPHERE","relation":"APPROXIMATES","to":"P13","evidence":"approximation of theory/reference"}
+{"source":"gif","from":"A26-VOLUME-FOG","relation":"APPROXIMATES","to":"G14","evidence":"approximation of theory/reference"}
+{"source":"gif","from":"A35-MSDF","relation":"APPROXIMATES","to":"G13","evidence":"approximation of theory/reference"}
+{"source":"gif","from":"A28-GERSTNER","relation":"APPROXIMATES","to":"P11","evidence":"approximation of theory/reference"}
+{"source":"gif","from":"A12-ANISO","relation":"APPROXIMATES","to":"G07","evidence":"approximation of theory/reference"}
+{"source":"gif","from":"A11-GGX","relation":"SUPPORTED_BY","to":"ENG-04","evidence":"public engine documentation/implementation"}
+{"source":"gif","from":"A11-GGX","relation":"SUPPORTED_BY","to":"ENG-03","evidence":"public engine documentation/implementation"}
+{"source":"gif","from":"A11-GGX","relation":"SUPPORTED_BY","to":"ENG-06","evidence":"public engine documentation/implementation"}
+{"source":"gif","from":"A11-GGX","relation":"SUPPORTED_BY","to":"ENG-09","evidence":"public engine documentation/implementation"}
+{"source":"gif","from":"A11-GGX","relation":"SUPPORTED_BY","to":"ENG-12","evidence":"public engine documentation/implementation"}
+{"source":"gif","from":"A15-IBL","relation":"SUPPORTED_BY","to":"ENG-04","evidence":"public engine documentation/implementation"}
+{"source":"gif","from":"A15-IBL","relation":"SUPPORTED_BY","to":"ENG-09","evidence":"public engine documentation/implementation"}
+{"source":"gif","from":"A15-IBL","relation":"SUPPORTED_BY","to":"ENG-10","evidence":"public engine documentation/implementation"}
+{"source":"gif","from":"A14-PCF","relation":"SUPPORTED_BY","to":"ENG-03","evidence":"public engine documentation/implementation"}
+{"source":"gif","from":"A14-PCF","relation":"SUPPORTED_BY","to":"ENG-04","evidence":"public engine documentation/implementation"}
+{"source":"gif","from":"A14-PCF","relation":"SUPPORTED_BY","to":"ENG-10","evidence":"public engine documentation/implementation"}
+{"source":"gif","from":"A22-TAA","relation":"SUPPORTED_BY","to":"ENG-03","evidence":"public engine documentation/implementation"}
+{"source":"gif","from":"A22-TAA","relation":"SUPPORTED_BY","to":"ENG-04","evidence":"public engine documentation/implementation"}
+{"source":"gif","from":"A22-TAA","relation":"SUPPORTED_BY","to":"ENG-09","evidence":"public engine documentation/implementation"}
+{"source":"gif","from":"A33-WINDING","relation":"SUPPORTED_BY","to":"ENG-05","evidence":"public engine documentation/implementation"}
+{"source":"gif","from":"A17-PATHTRACE","relation":"SUPPORTED_BY","to":"ENG-11","evidence":"public engine documentation/implementation"}
+{"source":"gif","from":"A17-PATHTRACE","relation":"SUPPORTED_BY","to":"ENG-12","evidence":"public engine documentation/implementation"}
+{"source":"gif","from":"EP01","relation":"SUPPORTED_BY","to":"ENG-01","evidence":"public engine documentation/implementation"}
+{"source":"gif","from":"EP01","relation":"SUPPORTED_BY","to":"ENG-03","evidence":"public engine documentation/implementation"}
+{"source":"gif","from":"EP01","relation":"SUPPORTED_BY","to":"ENG-08","evidence":"public engine documentation/implementation"}
+{"source":"gif","from":"EP01","relation":"SUPPORTED_BY","to":"ENG-11","evidence":"public engine documentation/implementation"}
+{"source":"gif","from":"A28-GERSTNER","relation":"SUPPORTED_BY","to":"ENG-01","evidence":"public engine documentation/implementation"}
+{"source":"gif","from":"A35-SDF","relation":"SUPPORTED_BY","to":"ENG-05","evidence":"public engine documentation/implementation"}
+{"source":"gif","from":"A30-PBD","relation":"SUPPORTED_BY","to":"ENG-06","evidence":"public engine documentation/implementation"}
+{"source":"gif","from":"A13-DDGI","relation":"SUPPORTED_BY","to":"ENG-08","evidence":"public engine documentation/implementation"}
+{"source":"gif","from":"ENG-01","relation":"SUPPORTED_BY","to":"SRC-ENG-001","evidence":"verified source record"}
+{"source":"gif","from":"ENG-02","relation":"SUPPORTED_BY","to":"SRC-ENG-002","evidence":"verified source record"}
+{"source":"gif","from":"ENG-03","relation":"SUPPORTED_BY","to":"SRC-ENG-003","evidence":"verified source record"}
+{"source":"gif","from":"ENG-04","relation":"SUPPORTED_BY","to":"SRC-ENG-004","evidence":"verified source record"}
+{"source":"gif","from":"ENG-05","relation":"SUPPORTED_BY","to":"SRC-ENG-005","evidence":"verified source record"}
+{"source":"gif","from":"ENG-06","relation":"SUPPORTED_BY","to":"SRC-ENG-006","evidence":"verified source record"}
+{"source":"gif","from":"ENG-07","relation":"SUPPORTED_BY","to":"SRC-ENG-007","evidence":"verified source record"}
+{"source":"gif","from":"ENG-08","relation":"SUPPORTED_BY","to":"SRC-ENG-008","evidence":"verified source record"}
+{"source":"gif","from":"ENG-09","relation":"SUPPORTED_BY","to":"SRC-ENG-009","evidence":"verified source record"}
+{"source":"gif","from":"ENG-10","relation":"SUPPORTED_BY","to":"SRC-ENG-010","evidence":"verified source record"}
+{"source":"gif","from":"ENG-11","relation":"SUPPORTED_BY","to":"SRC-ENG-011","evidence":"verified source record"}
+{"source":"gif","from":"ENG-12","relation":"SUPPORTED_BY","to":"SRC-ENG-012","evidence":"verified source record"}
+{"source":"gif","from":"VE-05","relation":"VALIDATED_BY","to":"LAB-015","evidence":"recipe lab"}
+{"source":"gif","from":"LAB-015","relation":"VALIDATED_BY","to":"VE-05","evidence":"lab demonstrates effect"}
+{"source":"gif","from":"VE-06","relation":"VALIDATED_BY","to":"LAB-015","evidence":"recipe lab"}
+{"source":"gif","from":"LAB-015","relation":"VALIDATED_BY","to":"VE-06","evidence":"lab demonstrates effect"}
+{"source":"gif","from":"VE-07","relation":"VALIDATED_BY","to":"LAB-017","evidence":"recipe lab"}
+{"source":"gif","from":"LAB-017","relation":"VALIDATED_BY","to":"VE-07","evidence":"lab demonstrates effect"}
+{"source":"gif","from":"VE-12","relation":"VALIDATED_BY","to":"LAB-012","evidence":"recipe lab"}
+{"source":"gif","from":"LAB-012","relation":"VALIDATED_BY","to":"VE-12","evidence":"lab demonstrates effect"}
+{"source":"gif","from":"VE-01","relation":"VALIDATED_BY","to":"LAB-001","evidence":"recipe lab"}
+{"source":"gif","from":"LAB-001","relation":"VALIDATED_BY","to":"VE-01","evidence":"lab demonstrates effect"}
+{"source":"gif","from":"VE-01","relation":"VALIDATED_BY","to":"LAB-003","evidence":"recipe lab"}
+{"source":"gif","from":"LAB-003","relation":"VALIDATED_BY","to":"VE-01","evidence":"lab demonstrates effect"}
+{"source":"gif","from":"VE-03","relation":"VALIDATED_BY","to":"LAB-002","evidence":"recipe lab"}
+{"source":"gif","from":"LAB-002","relation":"VALIDATED_BY","to":"VE-03","evidence":"lab demonstrates effect"}
+{"source":"gif","from":"VE-08","relation":"VALIDATED_BY","to":"LAB-016","evidence":"recipe lab"}
+{"source":"gif","from":"LAB-016","relation":"VALIDATED_BY","to":"VE-08","evidence":"lab demonstrates effect"}
+{"source":"gif","from":"VE-14","relation":"VALIDATED_BY","to":"LAB-008","evidence":"recipe lab"}
+{"source":"gif","from":"LAB-008","relation":"VALIDATED_BY","to":"VE-14","evidence":"lab demonstrates effect"}
+{"source":"gif","from":"DEC-01","relation":"SUPPORTED_BY","to":"LAB-001","evidence":"rule evidence"}
+{"source":"gif","from":"DEC-01","relation":"SUPPORTED_BY","to":"LAB-003","evidence":"rule evidence"}
+{"source":"gif","from":"DEC-01","relation":"SUPPORTED_BY","to":"BM-01","evidence":"rule evidence"}
+{"source":"gif","from":"DEC-02","relation":"SUPPORTED_BY","to":"LAB-004","evidence":"rule evidence"}
+{"source":"gif","from":"DEC-02","relation":"SUPPORTED_BY","to":"BM-02","evidence":"rule evidence"}
+{"source":"gif","from":"DEC-03","relation":"SUPPORTED_BY","to":"LAB-009","evidence":"rule evidence"}
+{"source":"gif","from":"DEC-03","relation":"SUPPORTED_BY","to":"BM-08","evidence":"rule evidence"}
+{"source":"gif","from":"DEC-04","relation":"SUPPORTED_BY","to":"LAB-007","evidence":"rule evidence"}
+{"source":"gif","from":"DEC-04","relation":"SUPPORTED_BY","to":"BM-06","evidence":"rule evidence"}
+{"source":"gif","from":"DEC-06","relation":"SUPPORTED_BY","to":"LAB-014","evidence":"rule evidence"}
+{"source":"gif","from":"DEC-06","relation":"SUPPORTED_BY","to":"BM-04","evidence":"rule evidence"}
+{"source":"gif","from":"DEC-07","relation":"SUPPORTED_BY","to":"LAB-017","evidence":"rule evidence"}
+{"source":"gif","from":"DEC-08","relation":"SUPPORTED_BY","to":"LAB-015","evidence":"rule evidence"}
+{"source":"gif","from":"DEC-08","relation":"SUPPORTED_BY","to":"BM-07","evidence":"rule evidence"}
+{"source":"gif","from":"DEC-05","relation":"SUPPORTED_BY","to":"LAB-003","evidence":"rule evidence"}
+{"source":"gif","from":"DEC-05","relation":"SUPPORTED_BY","to":"LAB-005","evidence":"rule evidence"}
+{"source":"gif","from":"FP-02","relation":"VALIDATED_BY","to":"LAB-004","evidence":"lab reproduces/characterizes failure"}
+{"source":"gif","from":"LAB-004","relation":"VALIDATED_BY","to":"FP-02"}
+{"source":"gif","from":"FP-08","relation":"VALIDATED_BY","to":"LAB-009","evidence":"lab reproduces/characterizes failure"}
+{"source":"gif","from":"LAB-009","relation":"VALIDATED_BY","to":"FP-08"}
+{"source":"gif","from":"FP-03","relation":"VALIDATED_BY","to":"LAB-001","evidence":"lab reproduces/characterizes failure"}
+{"source":"gif","from":"LAB-001","relation":"VALIDATED_BY","to":"FP-03"}
+{"source":"gif","from":"FP-10","relation":"VALIDATED_BY","to":"BM-06","evidence":"lab reproduces/characterizes failure"}
+{"source":"gif","from":"BM-06","relation":"VALIDATED_BY","to":"FP-10"}
+{"source":"gif","from":"FP-11","relation":"VALIDATED_BY","to":"LAB-015","evidence":"lab reproduces/characterizes failure"}
+{"source":"gif","from":"LAB-015","relation":"VALIDATED_BY","to":"FP-11"}
+{"source":"gif","from":"FP-12","relation":"VALIDATED_BY","to":"LAB-020","evidence":"lab reproduces/characterizes failure"}
+{"source":"gif","from":"LAB-020","relation":"VALIDATED_BY","to":"FP-12"}
+{"source":"gif","from":"FP-05","relation":"VALIDATED_BY","to":"LAB-013","evidence":"lab reproduces/characterizes failure"}
+{"source":"gif","from":"LAB-013","relation":"VALIDATED_BY","to":"FP-05"}

@@ -1,0 +1,312 @@
+{
+  "case_replay": {
+    "counts": {
+      "handwritten": 17,
+      "no_match": 132,
+      "recommended": 909,
+      "synthetic": 1024
+    },
+    "differences": [],
+    "failed": 0,
+    "rules": 8,
+    "scope": "GIF 历史案例复算",
+    "total": 1041,
+    "trace_sha256": "b2b0e82bd28fed926bd574edd712767f32ed2d59a3348342e46f3a4bc3c6de90"
+  },
+  "coverage": {
+    "actual_accepted": {
+      "compositions": 8,
+      "core_impl_verified": 136,
+      "courses": 15,
+      "decision_rules": 18,
+      "diagnosis_rules": 21,
+      "evolution_lineages": 15,
+      "experience_with_evidence": 12,
+      "homeworks_complete": 79,
+      "knowledge_units": 139,
+      "labs_verified_with_images": 20,
+      "lectures_mapped": 160,
+      "optimizations_measured": 14,
+      "principles": 12,
+      "visual_with_evidence": 8
+    },
+    "coverage_pct": {
+      "algorithms": 100.0,
+      "engineering": 100.0,
+      "experiments": 100.0,
+      "homework": 100.0,
+      "knowledge": 100.0,
+      "weighted": 100.0
+    },
+    "differences": [],
+    "evidence": 32,
+    "frozen_denominators": {
+      "algorithms_core_impl": 136,
+      "courses": 15,
+      "homeworks": 79,
+      "knowledge_units": 139,
+      "labs": 20,
+      "lectures": 160,
+      "sources": 63
+    },
+    "missing": [],
+    "scope": "GKD 建库时的静态引用与历史报告核验，未复跑上游测试",
+    "tests": 22
+  },
+  "decisions": {
+    "promoted": 13,
+    "reference": 654
+  },
+  "dependency_cycles": {
+    "gif": [],
+    "gkd": []
+  },
+  "diagnostic_references": {
+    "records": {
+      "DIAG-020": {
+        "experiment": "EXT-05",
+        "id": "GM-EXT-05",
+        "record_sha256": "fe43864ee7d3af4adf9d04199bbc1733f389aec889ea54876ba34361082886d0",
+        "rule_sha256": "7add008e217336f08b6367b35457bad859cfe335548f27c89848dc08509a5b3b",
+        "run_id": "5a246a54b93645d7962db195752ce08e",
+        "scope": "CPU 分析模型。VRS 样本由 4096 减到 1792，最大像素误差约 0.691。1024² ASTC 4×4 与 8×8 占用分别为 1048576 和 262144 字节。热衰减模型从峰值 60 FPS 向 37.2 FPS 变化。不能据此判定真实手机降频或压缩画质。",
+        "title": "移动 GPU 模型的对照检查",
+        "upstream_missing": "EXP-013"
+      },
+      "DIAG-021": {
+        "experiment": "EXT-04",
+        "id": "GM-EXT-04",
+        "record_sha256": "48de5484106eb899e728562a91fb43640cb95f1af58b75d54e2a97242f6abf5d",
+        "rule_sha256": "d7bd081754840cb19eb610e0c93af8279bff25f243ef297cebb95943ec18e1cb",
+        "run_id": "4b29fadd4ece45778adc41a33c063dc4",
+        "scope": "CPU 固定样例。12×12 WFC 用 144 步完成，无回溯。侵蚀量和沉积量均约 47.094277。L-system 迭代 4 次生成 4096 条线段。可用于排查偏差，未复现所有故障，不能保证任意规则均有解。",
+        "title": "程序化资产的可重复基线",
+        "upstream_missing": "EXP-014"
+      }
+    },
+    "review": {
+      "decision": "approved",
+      "reviewer": "codex-agent-shadow-round2",
+      "scope": "独立 AI 复核通过。两条规则的摘要与原始 GKD 规则仅将缺失经验改标 unresolved_experience 后的正文一致，EXT-05 与 EXT-04 的记录、运行依赖、指标和产物一致。仅认可为本地 CPU 模型及固定样例对照，不替代真实手机测试、压缩画质验证、任意输入的故障复现或原库 EXP-013、EXP-014 历史经验。",
+      "sha256": "423a8b0dd3ade0407e0c224246e7aa76994c178025fd0d52654ebb44b6b7b70a"
+    },
+    "upstream_missing": [
+      {
+        "missing": "EXP-013",
+        "rule": "DIAG-020",
+        "source": "gkd"
+      },
+      {
+        "missing": "EXP-014",
+        "rule": "DIAG-021",
+        "source": "gkd"
+      }
+    ]
+  },
+  "edges": 3234,
+  "failed": 0,
+  "gif_validation": {
+    "by_kind": {
+      "algorithm": {
+        "V": {
+          "V1": 53,
+          "V3": 85,
+          "V4": 8
+        },
+        "count": 146
+      },
+      "algorithm-category": {
+        "V": {
+          "V1": 40
+        },
+        "count": 40
+      },
+      "engineering": {
+        "V": {
+          "V1": 40
+        },
+        "count": 40
+      },
+      "engineering-pattern": {
+        "V": {
+          "V1": 68,
+          "V3": 12
+        },
+        "count": 80
+      },
+      "evolution-node": {
+        "V": {
+          "V1": 10
+        },
+        "count": 10
+      },
+      "failure-pattern": {
+        "V": {
+          "V1": 12
+        },
+        "count": 12
+      },
+      "hardware": {
+        "V": {
+          "V1": 8
+        },
+        "count": 8
+      },
+      "performance-model": {
+        "V": {
+          "V1": 8
+        },
+        "count": 8
+      },
+      "shader": {
+        "V": {
+          "V1": 10,
+          "V4": 5
+        },
+        "count": 15
+      },
+      "theory": {
+        "V": {
+          "V1": 56,
+          "V3": 56,
+          "V4": 1
+        },
+        "count": 113
+      },
+      "visual-effect": {
+        "V": {
+          "V1": 42,
+          "V3": 14
+        },
+        "count": 56
+      }
+    },
+    "duplicate_titles": [],
+    "errors": [],
+    "failed": 0,
+    "knowledge_total": 528,
+    "lab_status": {
+      "executed": 50
+    },
+    "notes": [
+      "V4 仅授予有 GPU 设备实测（benchmark_runs 的 gpu_measurement_status=measured）的结论；V5 需真实业务引擎接入（当前未声明）",
+      "V3 结论带可重跑测试或已执行 LAB 引用；V2 引擎档案带锁定 revision 的源码文件核验"
+    ],
+    "review_status": {
+      "approved": 528
+    },
+    "scope": "GIF 活动知识及证据文件校验，测试引用仅核对定义，GPU 数据取自历史记录",
+    "stats": {
+      "benchmarks": 30,
+      "decisions": 8,
+      "engine_profiles": 12,
+      "evidence": 87,
+      "ids": 926,
+      "innovations": 12,
+      "knowledge_records": 528,
+      "labs": 50,
+      "labs_executed": 50,
+      "relationships": 2165,
+      "sources": 199
+    },
+    "status": "OK",
+    "validate_errors": 0,
+    "validation_sha256": "b365e2d2a53ffd7560fcd8ac845d1d658e2aabe4d2d6d6c05d560a2479abec66",
+    "verification_distribution": {
+      "V1": 347,
+      "V3": 167,
+      "V4": 14
+    },
+    "version": "448f87983dcc38f4fd6580d470c2b574d9a19442167a398eb97fa0942ea81ce6",
+    "warning_details": [],
+    "warnings": 0
+  },
+  "knowledge": 667,
+  "licenses": {
+    "gif": {
+      "path": "LICENSE",
+      "sha256": "de053543225cb65a397e81b79abfa084fc651c4a4b82bf1f04a17424c65ec1f2"
+    },
+    "gkd": {
+      "path": "LICENSE-CONTENT",
+      "sha256": "7892dd1af03836b15fdb61250adfb72277ceeb12c39ab945d21d63a423a62f15"
+    }
+  },
+  "records_sha256": "a774a13f1ff5a2fe447160b84219717f71bc805bbe8a8de3e378b123abd72979",
+  "stewardship": {
+    "batches": {
+      "01-dependencies": {
+        "conflicts": [
+          "gif:A11-VNDF",
+          "gif:A12-FRESNEL",
+          "gif:A12-SMITH"
+        ],
+        "decisions": {
+          "needs_evidence": 8,
+          "retain_reference": 92
+        },
+        "owner_role": "渲染算法维护者",
+        "rollback": "448f87983dcc38f4fd6580d470c2b574d9a19442167a398eb97fa0942ea81ce6",
+        "scope": {
+          "algorithm": 14,
+          "evolution-node": 4,
+          "failure-pattern": 5,
+          "gku": 14,
+          "shader": 5,
+          "theory": 31,
+          "visual-effect": 27
+        }
+      },
+      "02-engineering": {
+        "conflicts": [],
+        "decisions": {
+          "retain_reference": 172
+        },
+        "owner_role": "工程案例维护者",
+        "rollback": "448f87983dcc38f4fd6580d470c2b574d9a19442167a398eb97fa0942ea81ce6",
+        "scope": {
+          "engineering": 40,
+          "engineering-pattern": 80,
+          "failure-pattern": 7,
+          "hardware": 8,
+          "performance-model": 8,
+          "visual-effect": 29
+        }
+      },
+      "03-foundations": {
+        "conflicts": [],
+        "decisions": {
+          "needs_evidence": 77,
+          "retain_reference": 124
+        },
+        "owner_role": "课程与理论维护者",
+        "rollback": "448f87983dcc38f4fd6580d470c2b574d9a19442167a398eb97fa0942ea81ce6",
+        "scope": {
+          "gku": 119,
+          "theory": 82
+        }
+      },
+      "04-implementations": {
+        "conflicts": [],
+        "decisions": {
+          "retain_reference": 181
+        },
+        "owner_role": "算法与着色器维护者",
+        "rollback": "448f87983dcc38f4fd6580d470c2b574d9a19442167a398eb97fa0942ea81ce6",
+        "scope": {
+          "algorithm": 125,
+          "algorithm-category": 40,
+          "evolution-node": 6,
+          "shader": 10
+        }
+      }
+    },
+    "maintained": 667,
+    "needs_evidence": 85,
+    "retain_reference": 569,
+    "reviewed": 13,
+    "unresolved": 0
+  },
+  "unresolved": [],
+  "version": "448f87983dcc38f4fd6580d470c2b574d9a19442167a398eb97fa0942ea81ce6"
+}

@@ -11,3 +11,10 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -B tests/verify_demo.py
+      - name: Verify independent checkout
+        run: |
+          python -B -m mind workspace init --json
+          python -B -m mind workspace verify --json
+          python -B -m mind knowledge get PCSS --json
+          python -B -m mind audit --json
+          git diff --exit-code -- knowledge evidence

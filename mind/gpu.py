@@ -13,7 +13,7 @@ import uuid
 from migration.sources import HOME, check, digest, packed
 from . import index, runner, workspace
 
-REPORT = HOME / "reports/gpu-acceptance.json"
+REPORT = HOME / "evidence/acceptance/gpu-acceptance.json"
 SCENES = ("gpu-ggx-direct", "gpu-tonemap", "gpu-kawase", "gpu-shadow-pcf-vsm", "gpu-particle-update")
 SCRIPT = "benchmark/runners/gpu_runner.py"
 FILES = (SCRIPT, "implementations/cpu/gifref/**/*.py", "implementations/wgsl/*.wgsl")
@@ -55,6 +55,8 @@ def error_values(metrics):
 
 def evaluate(folder, key, reference):
     def read(name):
+        if isinstance(folder, dict):
+            return json.loads(runner.store.artifact(folder, name + ".json"))
         return json.loads((folder / (name + ".json")).read_bytes())
 
     perf, visual, env = read("performance-metrics"), read("visual-metrics"), read("environment")
@@ -132,12 +134,11 @@ def verify(root):
           "GPU 依赖或场景已变化，请重新复跑")
     for item in report["runs"]:
         rec = runner.read_run(item["run_id"], "gpu")
-        folder = runner.RUNS / item["run_id"]
-        check(digest((folder / "record.json").read_bytes()) == item["sha256"]
+        check(runner.store.archived_digest(item["run_id"]) == item["sha256"]
               and all(rec[k] == v for k, v in item.items() if k != "sha256")
               and rec["runtime"] == report["runtime"] and rec["index_version"] == report["index_version"],
               "GPU 记录不一致")
-        checked = evaluate(folder, rec["key"], baseline(root, rec["key"]))
+        checked = evaluate(rec, rec["key"], baseline(root, rec["key"]))
         check(not checked["regressions"] and all(rec[k] == v for k, v in checked.items()), "GPU 证据不一致")
     return report
 
@@ -164,7 +165,9 @@ def command(root, action, params):
     report = dict(runtime=revision, index_version=manifest["version"], runs=runs,
                   failed=sum(r["status"] != "measured" for r in runs))
     if params == ["all"] and not report["failed"]:
-        target = REPORT.with_name("gpu-latest.json") if workspace.LOCK.exists() else REPORT
+        target = HOME / "reports/gpu-latest.json" if workspace.LOCK.exists() else REPORT
+        if target == REPORT:
+            runner.store.publish(item["run_id"] for item in runs)
         with index.replacement(target) as path:
             path.write_bytes(packed(report))
     return report

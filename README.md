@@ -2,7 +2,17 @@
 
 Graphics Mind 是一个本地图形学知识与实验工作区。你可以从画面异常或设备预算出发，比较算法、查看参考实现、追溯实验结果，再决定要在目标设备上验证什么。
 
-**仓库范围**　本仓库提供源码、领域修订、审核记录与实验凭据。完整数据工作区、离线 Skill 和本地索引不随源码分发。仅克隆仓库即可离线运行 PCF 与 PCSS 教学示例。
+**独立工作区**　仓库内的 `knowledge/datasets/*.jsonl` 提供知识、课程、关系、实验和运行材料。领域版本、审核记录和演进事件决定生效内容。题库和实验记录使用 JSONL，配置和不可变凭据保留 JSON，二进制资源按 SHA-256 归档。SQLite 是可重建的本地查询索引。无需安装或克隆两个历史项目。
+
+完整克隆后进入仓库根目录，Windows 双击 `start-web.bat`。其他平台或使用终端时执行下列命令。首次运行需要 Python 3.11+ 和带 FTS5 的 SQLite。
+
+```sh
+python -B -m mind workspace init
+python -B -m mind workspace verify
+python -B -m mind web
+```
+
+已有旧索引的工作区升级时，先关闭 Web 服务，执行 `python -B -m mind index rebuild` 和 `python -B -m mind workspace verify`。保留个人学习库。详见[数据维护说明](docs/datasets.md)。
 
 ## 选择使用方式
 
@@ -13,11 +23,15 @@ Graphics Mind 是一个本地图形学知识与实验工作区。你可以从画
 | 开发功能或维护已有数据 | 开发目录 | 修改程序、运行回归、构建和核验交付包 |
 | 浏览知识关系和实验图片 | 本地 Web 控制台 | 在已建库的工作区中只读浏览 |
 
-使用 Python 3.11 或更高版本，SQLite 需支持 FTS5。仅有源码时无法恢复完整知识和审批状态。需要完整数据时使用独立工作区或离线 Skill。
+完整查询、建库和基础 Web 浏览可离线运行。调用模型、在线核对来源、设备实测和引擎适配另有环境要求。
 
-## 实时阴影陪练
+## 伴随式学习
 
-可在 Web 导航选择**陪练**，也可以在 PCF 或 PCSS 详情页点击“练一下”。练习依次覆盖等权可见率、半影半径、单变量对照。每轮只出一道题，输入数字、分数、百分比或选项字母即可。Web 切页保留当前练习，刷新即清空。
+在 Web 导航选择**学习**。专题练习涵盖 PCF、PCSS、VSM、GGX、IBL、TAA，共 7 个目标、14 道判分题。输入数字、分数、百分比或选项字母。使用提示或看答案后可做变式题。命令行默认仍是 GAMES202 阴影，其他专题例如 `python -B -m mind learn start --topic GGX`。
+
+随读自测按类型、课程或关键词筛选。选讲次、作业、知识条目或实验，先自己解释，再展开资料核对，标记“需要复习”或“已能复述”。在命令行使用 `python -B -m mind learn read --record gkd:GAMES202-RTR-02` 或 `python -B -m mind learn read --record LAB-004`。自测仅提供资料对照，不计入判分进度。
+
+Web 默认刷新清空。可勾选“在此浏览器保存进度”，在同一浏览器、地址及版本续学，和 CLI 进度分开。打开**指南**查看 CLI、MCP 和 Skills 用法。项目未内置 MCP 服务，接入示例要求宿主已提供受限命令工具。
 
 只有源码时，在交互终端运行 `python -B -m mind --demo learn start`，无需完整索引。示例只含前两个目标。
 
@@ -35,11 +49,17 @@ python -B -m mind learn review
 - **个人记录**存放在 `.local/learning.sqlite`，每个工作区对应一个学习者。保留步骤、提示、结果和日期，不保存原始作答。两次不同会话独立通过不同题目后标为 `verified`，7 天后可复习。该状态仅描述个人表现。
 - **单独备份**使用 `python -B -m mind learn export --file .local/study.json`。备份文件不能已存在。恢复到空学习库用 `learn restore --file .local/study.json`。仅恢复自己的可信备份。运行 `learn clear` 先查看范围，再加 `--confirm` 才会清除全部个人学习记录。
 - **分步调用**在命令后加 `--json`。保存会话用 `learn answer --session <ID> --turn <当前轮次> --value 1/4 --json`。临时练习或只读 Skill 使用 `learn answer --cursor <上一步游标> --value 1/4 --json`。提示、解法和跳过分别用 `hint`、`show`、`skip` 替换 `answer` 并省略 `--value`。每次从响应读取最新轮次或游标。
-- **学习范围**详见[设计与实现边界](LEARNING_COMPANION.md)和[验收记录](reports/m39-m43.md)。试点题目为本项目编排，无法替代正式课程评分。
+- **学习范围**详见[设计与实现边界](LEARNING_COMPANION.md)和[验收记录](docs/acceptance/m39-m43.md)。试点题目为本项目编排，无法替代正式课程评分。
+
+## 验收资料与本地输出
+
+[验收文档](docs/acceptance/final-acceptance.md)记录历史结论。`evidence/acceptance/` 保存 CPU、GPU 验收清单、能力对照、[迁移摘要](evidence/acceptance/migration-summary.json)和桌面阴影测量。网页通过 `web/assets.json` 按 SHA-256 引用归档原图。详见[统一存储规范](docs/storage.md)。
+
+根目录 `reports/` 为本地产物，Git 忽略整个目录。`python -B -m mind pipeline run --json` 可在完整工作区生成迁移明细、能力评估和本地验收报告。历史截图、来源检查及旧包清单按需自行留档。更新验收基线时一并核对运行凭据与版本。旧 `knowledge/inputs/` 只作本地迁移备份，运行时不读取它。
 
 ## 快速开始
 
-### 只有源码时
+### 使用最小教学示例
 
 在仓库根目录依次执行，无需联网、额外软件包或预建索引。
 
@@ -82,7 +102,7 @@ python -B -m mind workspace verify
 2. 换机后用 `Get-FileHash -Algorithm SHA256 .\graphics-mind-workspace.zip` 对照原摘要，解压到新目录，按上节初始化。执行 `python -B -m mind workspace evidence --json`，查看历史校验、CPU 待复验清单和 GPU 历史记录数。环境匹配仅表示运行条件相符。
 3. 仅索引损坏时，先停止写入，再运行 `python -B -m mind workspace recover`。程序按 `knowledge/active.json` 校验重建，保留原索引为 `.local/previous-*.sqlite`。若清单、原始输入或凭据损坏，从最后一份可信备份解压恢复。
 
-维护者首次导入已有材料时可使用 `python -B -m mind workspace import --gif-root <目录一> --gkd-root <目录二>`，再运行 `python -B -m mind index rebuild`。导入拒绝覆盖既有输入，日常命令只读取项目内的 `knowledge/inputs`。
+旧版 `workspace import` 仅供历史迁移工具在没有数据集的空目录中重建 JSONL，拒绝覆盖现有数据。日常维护直接操作本仓库。
 
 ### 已有工作区
 
@@ -96,13 +116,26 @@ python -B -m mind algorithm compare PCF PCSS VSM
 
 ### 本地控制台
 
+Windows 安装 Python 3.11+ 后，在完整工作区根目录双击 [start-web.bat](start-web.bat)，或在 PowerShell 执行 `.\start-web.ps1`。克隆目录和独立包首次运行都会自动初始化缺失的索引。脚本优先复用已运行的同版本工作台，端口被占用时自动换端口并打开默认浏览器。新启动的服务需保持窗口打开，按 `Ctrl+C` 停止。要单独启动当前副本，可执行 `.\start-web.ps1 -Port 0`。
+
+也可以手动启动服务。
+
 ```powershell
 python -B -m mind web
 ```
 
 在浏览器中打开终端显示的地址。默认端口为 `8765`，端口占用时可加 `--port 0` 自动选择。按 `Ctrl+C` 停止服务。
 
-控制台支持知识搜索、算法对比、关系追溯、实验图片查看和故障诊断。页面只读，切换索引版本后需重启服务。
+首页可搜索知识、浏览专题和课程，导航可进入算法比较、实验档案、问题诊断与学习。控制台仅绑定本机 `127.0.0.1`，只读访问知识库，切换索引版本后需重启服务。
+
+#### 全站 AI 助手
+
+点击“问 AI”、按 `Alt+K` 或选中正文提问。侧栏可展开为“AI 对话”，支持知识问答、陪我学、问题诊断和技术选型。引用可跳回本地条目。
+
+- 普通浏览和练习无需模型。对话需要在启动服务的电脑上安装并登录 Codex CLI 或 Claude Code，确保 `PATH` 可找到 `codex` 或 `claude`（Windows 需 `.exe`）。已验证版本分别为 `0.180.0` 和 `2.1.332`。检测到程序仅代表可找到执行文件。
+- Web 服务读取仓库内的 Graphics Mind 技能说明，检索本地快照，把说明和引用一起交给所选 CLI。无需全局安装技能。Codex 使用 `--ignore-user-config`，Claude 使用用户级设置。
+- 先预览再确认。可移除页面、选区和历史上下文。确认后，CLI 可能将提示词发往模型服务并产生费用。请检查预览，避免发送敏感信息。实验图片留在本机。
+- 最近 20 个会话保存在当前标签页的 `sessionStorage`，默认最多带入最近 6 条消息。可停止生成，单次等待上限约 120 秒。AI 回答不会写入知识库。
 
 ## 从一个渲染问题开始
 
@@ -120,6 +153,7 @@ python -B -m mind recommend --task "移动端软阴影" --device mobile --api we
 
 ```powershell
 python -B -m mind knowledge get PCSS --json
+python -B -m mind graph trace PCSS
 python -B -m mind graph trace A14-PCSS
 python -B -m mind lab get LAB-004 --json
 ```
@@ -208,16 +242,16 @@ python -B -m mind evolution status
 
 - **领域修订**使用 `domain revise` 派生新版本，核对差异后用 `domain activate` 切换。保留原版本以便追溯和回退。
 - **独立审核**由提案人提交版本和实验凭据，独立审核者批准或驳回。批准后由非提案人执行本地晋升。被驳回的内容需修订后重新送审。
-- **单条知识演进**使用 `evolution` 管理提案、验证、审核和回退。按[理论、算法和经验](reports/m33.md)填写 `verification`。已纳入领域版本管理的条目走领域修订流程。
+- **单条知识演进**使用 `evolution` 管理提案、验证、审核和回退。按[理论、算法和经验](docs/acceptance/m33.md)填写 `verification`。已纳入领域版本管理的条目走领域修订流程。
 - **回退**使用 `domain rollback` 恢复上一版本。已晋升版本需先撤销晋升。请保留活动索引和版本记录。
 
-执行 `python -B -m mind audit --save --json`，在 `reports/migration.json` 中查看每条参考材料的 `stewardship` 与各批次责任角色。只有 `promoted` 条目通过本地审核。独立数值验证使用 `python -B -m mind ggx verify --json`，保留 LAB-001 历史偏差。桌面 Three.js 软阴影实测见[场景与对照图](reports/m37/README.md)。
+执行 `python -B -m mind audit --save --json`，在 `reports/migration.json` 中查看每条参考材料的 `stewardship` 与各批次责任角色。只有 `promoted` 条目通过本地审核。独立数值验证使用 `python -B -m mind ggx verify --json`，保留 LAB-001 历史偏差。桌面 Three.js 软阴影实测见[场景与对照图](docs/acceptance/m37/README.md)。
 
 ## 常见问题
 
 | 现象 | 处理方式 |
 | --- | --- |
-| 首次启动提示缺少来源 | 先确认当前目录类型。只有源码时可用 `--demo`，完整查询请解压备份初始化 |
+| 首次启动提示缺少来源 | 检查 `knowledge/datasets/` 是否完整，恢复缺失的 JSONL 后执行 `workspace init`。最小示例可用 `--demo` |
 | 已有索引，只想查看上次结果 | 执行 `python -B -m mind knowledge get PCSS --snapshot --json`，核对返回的版本与缺失来源 |
 | 更换机器后提示实验环境变化 | 保留原包和已审核记录，在可写副本核对 Python、操作系统、CPU 和运行依赖。历史凭据完整时仍可读取。先备份，在副本中执行 `runtime refresh` 复验 CPU，GPU 单独实测 |
 | 严格打包被拒绝 | 检查领域是否全部晋升、引用是否已处理、先修关系是否有环，再查看验收报告的阻塞项 |

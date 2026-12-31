@@ -3,6 +3,7 @@ import ast
 from collections import Counter
 import json
 import os
+from .datasets import Dataset
 from pathlib import Path
 
 from .sources import HOME, check, digest, packed
@@ -88,19 +89,22 @@ def scan(source, root):
         "registry/sources.json": "sources", "references/papers.json": "papers", "registry/licenses.json": "sources"}
     def fail(error):
         raise error
-    for base, dirs, files in os.walk(root, onerror=fail):
+    native = isinstance(root, Dataset)
+    tree = [(root, [], root.glob("**/*"))] if native else os.walk(root, onerror=fail)
+    for base, dirs, files in tree:
         for name in list(dirs):
             folder = Path(base) / name
             if name in SKIP or name.startswith(".") or folder.is_symlink() or not folder.resolve().is_relative_to(root):
                 dirs.remove(name)
                 skipped.append(folder.relative_to(root).as_posix() + "/")
         for name in files:
-            f = Path(base) / name
+            f = name if native else Path(base) / name
+            name = f.name
             path = f.relative_to(root)
             rel = path.as_posix()
             if ((len(path.parts) == 1 and name not in ROOTS) or path.parts[0] not in ROOTS | FOLDERS.keys()
                     or name.startswith(".") and name not in ROOTS or f.suffix in (".pyc", ".pyo", ".key", ".pem")
-                    or name in ("location.json", "credentials.json", "secrets.json") or f.is_symlink()):
+                    or name in ("location.json", "credentials.json", "secrets.json") or (not native and f.is_symlink())):
                 skipped.append(rel)
                 continue
             data = f.read_bytes()
@@ -116,6 +120,10 @@ def scan(source, root):
                                       "source_access", "access_status") if k in r} for r in records}
                 check(None not in entries and len(entries) == len(records), f"{source}:{rel} 重复或缺失 ID")
                 refs[rel] = entries
+    if native and not cli:
+        cli_path = "registry/capabilities.json"
+        cli = {key: dict(line=None, status=status, target=target, scope=scope)
+               for key, (status, target, scope) in json.loads(ROUTES.read_bytes())[source].items()}
     check(cli and set(refs) == set(registries), f"{source} 缺少 CLI 或来源表")
     if source == "gkd":
         check(refs["registry/sources.json"].keys() == refs["registry/licenses.json"].keys(), "GKD 来源与许可 ID 不符")

@@ -20,13 +20,15 @@ class Pilot(unittest.TestCase):
         for folder in ("mind", "migration", "registry", "skills"):
             shutil.copytree(HOME / folder, cls.base / folder)
         cls.db = cls.base / ".local/mind.sqlite"
+        shutil.copytree(HOME / "evidence/records", cls.base / "evidence/records")
+        shutil.copytree(HOME / "knowledge/datasets", cls.base / "knowledge/datasets")
         cls.roots = DEFAULTS.copy()
         cls.initial = cls.cli("index", "rebuild")
 
     @classmethod
     def cli(cls, *args, fail=False, roots=None):
         # Inject fixture roots in this subprocess only. Public CLI roots are workspace-local.
-        paths = {s: str(p) for s, p in (roots or cls.roots).items()}
+        paths = {s: str(p) for s, p in (roots or cls.roots).items() if isinstance(p, Path)}
         bootstrap = ("from migration.sources import DEFAULTS, Path; "
                      f"DEFAULTS.update({{s: Path(p) for s,p in {paths!r}.items()}}); "
                      "from mind.__main__ import main; raise SystemExit(main())")
@@ -72,7 +74,7 @@ class Pilot(unittest.TestCase):
         jobs = self.cli("benchmark", "run", "shadow_pcf", "shadow_pcf", roots=absent)["runs"]
         ids = [j["run_id"] for j in jobs]
         self.assertTrue(self.cli("benchmark", "compare", *ids)["metrics_equal"])
-        path = self.base / "evidence/runs" / ids[1] / "record.json"
+        path = self.base / ".local/runs" / ids[1] / "record.json"
         modified = json.loads(path.read_bytes())
         modified["config"]["radius"] = 3
         path.write_text(json.dumps(modified), encoding="utf8")
@@ -100,7 +102,7 @@ class Pilot(unittest.TestCase):
         roots = dict(self.roots, gkd=clone)
         for rel in [*self.cli("inventory")["inputs"]["gkd"], "tools/gkd.py"]:
             (clone / rel).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(self.roots["gkd"] / rel, clone / rel)
+            (clone / rel).write_bytes((self.roots["gkd"] / rel).read_bytes())
         def change(*args, fail=False):
             return self.cli("domain", args[0], "pbr", *args[1:], roots=roots, fail=fail)
         first = change("stage")
@@ -144,17 +146,13 @@ class Pilot(unittest.TestCase):
 
     def test_review(self):
         # Independent roles are simulated only in this disposable checkout.
-        report = Path("reports/cpu-acceptance.json")
+        report = Path("evidence/acceptance/cpu-acceptance.json")
         data = json.loads((HOME / report).read_bytes())
-        (self.base / "reports").mkdir(exist_ok=True)
+        (self.base / report).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(HOME / report, self.base / report)
         baseline = Path("evidence/baselines") / (data["index_version"] + ".json")
         (self.base / baseline).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(HOME / baseline, self.base / baseline)
-        for run in data["runs"]:
-            if run["key"] in ("LAB-009", "LAB-18"):
-                folder = Path(run["path"]).parent
-                shutil.copytree(HOME / folder, self.base / folder)
         domain = "antialiasing"
         v = self.cli("domain", "stage", domain)["version"]
         self.cli("domain", "activate", domain, "--version", v)
@@ -271,6 +269,7 @@ class Pilot(unittest.TestCase):
                                                        "gkd.verification.level")], ["V3", "L5", "L4"])
         self.assertEqual(self.cli("knowledge", "get", "gif:A14-PCF-POISSON")["topic"], "TOPIC-PCF")
         self.assertTrue(self.cli("graph", "trace", "A14-PCSS")["edges"])
+        self.assertEqual(self.cli("graph", "trace", "PCSS")["roots"], ["A14-PCSS", "GKU-SHADOW-0004"])
         self.assertTrue(self.cli("knowledge", "search", "PCSS")["hits"])
         self.assertEqual([i["topic"] for i in self.cli("algorithm", "compare", "PCF", "PCSS", "VSM")["comparison"]],
                          ["TOPIC-PCF", "TOPIC-PCSS", "TOPIC-VSM"])

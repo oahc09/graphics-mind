@@ -15,7 +15,7 @@ NEXT = {"submit": ("candidate", "submitted"), "approve": ("submitted", "approved
 
 def evidence(snapshot, roots, signed=None):
     version = runner.current_runtime(roots)
-    report = json.loads((HOME / "reports/cpu-acceptance.json").read_bytes())
+    report = json.loads(runner.CPU_REPORT.read_bytes())
     runs = {r["key"]: r for r in report["runs"] if r["kind"] == "lab"}
     proof = {}
     for r in snapshot["evidence"]:
@@ -26,9 +26,9 @@ def evidence(snapshot, roots, signed=None):
         item = runs[key]
         run = runner.read_run(item["run_id"], "lab")
         runner.verify_run(run, report, version, fresh=signed is None)
-        path = runner.RUNS / item["run_id"] / "record.json"
+        raw = runner.store.record_bytes(item["run_id"])
         check(run["key"] == key and run["source"] == r["source"] and run["status"] == "passed"
-              and not run.get("blockers") and digest(path.read_bytes()) == item["sha256"], f"复跑记录异常 {key}")
+              and not run.get("blockers") and digest(raw) == item["sha256"], f"复跑记录异常 {key}")
         comparison = runner.compare_lab(item["run_id"])
         check(comparison["checks_equal"] and not comparison["changed_metrics"]
               and not comparison["changed_artifacts"], f"复跑结果与历史不一致 {key}")

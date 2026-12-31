@@ -1,6 +1,6 @@
 """Exercise typed proposals against the actual records, entirely in a disposable checkout."""
 import json
-import shutil
+from migration import datasets
 import unittest
 
 import test_pilot
@@ -12,7 +12,11 @@ class EvolutionTypes(unittest.TestCase):
 
     def test_three_paths(self):
         root = self.base / "fixtures"
-        shutil.copytree(self.roots["gkd"], root, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+        for path, raw in datasets.load().items():
+            if path.parts[0] == "gkd":
+                target = root / path.relative_to(self.roots["gkd"])
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(raw)
         self.roots["gkd"] = root
         raster = "GKU-RASTER-0001"
         geometry = "GKU-GEO-0001"

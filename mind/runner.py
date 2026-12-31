@@ -15,10 +15,11 @@ import uuid
 import zipfile
 
 from migration.sources import HOME, check, digest, packed
-from . import index
+from . import evidence as store, index
 
+CPU_REPORT = HOME / "evidence/acceptance/cpu-acceptance.json"
 RUNTIME = HOME / ".local/cpu.zip"
-RUNS = HOME / "evidence/runs"
+RUNS = store.LOCAL
 FILES = {
     "gif": ("implementations/cpu/gifref/**/*.py", "laboratory/lab_runner.py", "laboratory/labs_extended.py",
             "benchmark/scenes/*.py", "benchmark/runners/run_benchmark.py", "benchmark/runners/bench_extra.py",
@@ -253,16 +254,11 @@ def execute(archive, info, key, job):
 
 
 def read_run(run, kind):
-    check(re.fullmatch("[0-9a-f]{32}", run), "运行 ID 无效")
-    folder = (RUNS / run).resolve()
-    check(folder.is_relative_to(RUNS.resolve()), "运行目录异常")
-    d = json.loads((folder / "record.json").read_bytes())
+    d = json.loads(store.record_bytes(run))
     check(d["run_id"] == run and d["kind"] == kind and d["status"] in ("passed", "measured"),
           "不能比较失败运行或不同类型的记录")
     for item in d["artifacts"]:
-        path = (folder / item["path"]).resolve()
-        check(path.is_relative_to(folder) and digest(path.read_bytes()) == item["sha256"],
-              f"运行产物校验失败 {item['path']}")
+        store.artifact(d, item["path"])
     return d
 
 
@@ -280,7 +276,7 @@ def compare_lab(run):
             known = runtime(archive).get("json_artifacts", {})
         for p in differences:
             if p.endswith(".json") and p in b and a.get(p) in known:
-                body = json.loads((RUNS / run / p).read_bytes())
+                body = json.loads(store.artifact(current, p))
                 if digest(packed(body)) == known[a[p]]:
                     formatting.append(p)
     old, new = result["metrics"], current["metrics"]
@@ -372,7 +368,7 @@ def refresh(roots):
             row = execute(archive, info, key, job)
             check(row["status"] != "failed", str(row))
             path = RUNS / row["run_id"] / "record.json"
-            report["runs"].append(dict(row, kind=kind, path=path.relative_to(HOME).as_posix(),
+            report["runs"].append(dict(row, kind=kind, path="run:" + row["run_id"],
                                        sha256=digest(path.read_bytes())))
             if kind == "lab":
                 result = compare_lab(row["run_id"])
@@ -387,6 +383,7 @@ def refresh(roots):
     with closing(index.snapshot()) as db:
         check(index.meta(db, "manifest")["version"] == info["index_version"], "执行期间索引已变化")
         index.archive_labs(db, info["index_version"])
-    with index.replacement(HOME / "reports/cpu-acceptance.json") as tmp:
+    store.publish(item["run_id"] for item in report["runs"])
+    with index.replacement(CPU_REPORT) as tmp:
         tmp.write_bytes(packed(report))
     return dict(runtime=info["version"], runs=len(report["runs"]), labs=len(report["lab_comparison"]))
