@@ -43,3 +43,14 @@ label{margin-right:13px;white-space:nowrap}input[type=checkbox]{accent-color:var
 #compare{flex-wrap:wrap}.notice{color:#87401c;background:#ffe9d9;padding:10px 14px;margin:12px 0}
 @media(max-width:980px){.layout,.bar{gap:20px}aside{width:190px;padding-right:12px}nav{gap:16px}.hero{grid-template-columns:1fr}.figure{max-width:430px}#version{display:none}}
 @media(max-width:740px){.bar,.layout{display:block;width:91%}.logo{padding-top:14px;font-size:22px}nav{justify-content:space-between;gap:0;font-size:14px}nav a{padding:12px 0 9px}aside{width:100%;border:none;padding:15px 0 0}#topics{display:flex;justify-content:space-between;margin-top:10px}#topics a{padding:6px}#topics b{width:auto;font-size:14px}#topics h3,#topics small,#health{display:none}main{padding-top:20px}.cards,.grid{grid-template-columns:1fr}.hero h1{font-size:48px}.hero{gap:18px}.row{flex-wrap:wrap;gap:0}.row>a{margin-top:0}.figure{margin:auto;width:100%}}
+
+.practice{display:inline-block;margin-top:16px;color:var(--accent);font-weight:bold}
+.tutor .hero{margin:24px 0;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.tutor p{font-size:18px;line-height:1.9;margin-bottom:18px;white-space:pre-line}
+.tutor .note{background:#e5efea;border-left:4px solid #286b5c;padding:14px 18px}
+.aids{display:flex;gap:20px;flex-wrap:wrap;margin:6px 0 14px}
+.aids button{background:none;border:0;border-radius:0;color:var(--accent);padding:8px 0}
+.tutor .foot{font-size:14px;color:var(--quiet)}
+#studyError{font-size:14px;color:var(--accent);margin:0}
+@media(max-width:860px){.tutor .hero{grid-template-columns:1fr}.tutor .figure{margin:0 auto}}
+@media(max-width:400px){nav{font-size:13px}#study input{padding:9px 6px}}

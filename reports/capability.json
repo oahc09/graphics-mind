@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-27T02:46:22Z",
+  "generated_at_utc": "2026-12-28T23:38:55Z",
   "testset": {
     "path": "tests/capability_testset.json",
     "items": 22,
@@ -24,8 +24,8 @@
   },
   "retrieval": {
     "eligible_items": 22,
-    "top3_hit": 18,
-    "hit_rate": 0.8182
+    "top3_hit": 22,
+    "hit_rate": 1.0
   },
   "summary": {
     "baseline_no_gkd": {
@@ -33,23 +33,23 @@
       "citation_precision": 0.0,
       "citation_recall": 0.0,
       "failure_rate": 0.8636,
-      "mean_latency_ms": 0.004,
+      "mean_latency_ms": 0.002,
       "total_answer_chars": 3468
     },
     "assisted_with_gkd": {
-      "accuracy_fact_coverage": 0.928,
+      "accuracy_fact_coverage": 0.9545,
       "citation_precision": 1.0,
-      "citation_recall": 0.8674,
-      "failure_rate": 0.0455,
-      "mean_latency_ms": 226.519,
-      "total_answer_chars": 76115
+      "citation_recall": 0.9485,
+      "failure_rate": 0.0,
+      "mean_latency_ms": 100.649,
+      "total_answer_chars": 70933
     }
   },
   "delta_assisted_minus_baseline": {
-    "accuracy_fact_coverage": 0.7348,
+    "accuracy_fact_coverage": 0.7613,
     "citation_precision": 1.0,
-    "citation_recall": 0.8674,
-    "failure_rate": -0.8181
+    "citation_recall": 0.9485,
+    "failure_rate": -0.8636
   },
   "visual_error": null,
   "performance": null,
@@ -82,7 +82,7 @@
           "GKU-RT-0004",
           "GKU-RT-0007"
         ],
-        "latency_ms": 195.598,
+        "latency_ms": 85.062,
         "answer_chars": 3400
       }
     },
@@ -97,7 +97,7 @@
         "citation_precision": 0.0,
         "citation_recall": 0.0,
         "valid_citations": [],
-        "latency_ms": 0.002,
+        "latency_ms": 0.004,
         "answer_chars": 147
       },
       "assisted_with_gkd": {
@@ -111,7 +111,7 @@
           "GKU-ANIM-0004",
           "GKU-MATH-0005"
         ],
-        "latency_ms": 105.217,
+        "latency_ms": 71.257,
         "answer_chars": 2516
       }
     },
@@ -140,7 +140,7 @@
           "GKU-OPT-0001",
           "GKU-GEO-0001"
         ],
-        "latency_ms": 221.701,
+        "latency_ms": 113.324,
         "answer_chars": 2781
       }
     },
@@ -169,7 +169,7 @@
           "GKU-MAT-0007",
           "GKU-MAT-0001"
         ],
-        "latency_ms": 254.072,
+        "latency_ms": 72.778,
         "answer_chars": 3281
       }
     },
@@ -184,7 +184,7 @@
         "citation_precision": 0.0,
         "citation_recall": 0.0,
         "valid_citations": [],
-        "latency_ms": 0.002,
+        "latency_ms": 0.003,
         "answer_chars": 166
       },
       "assisted_with_gkd": {
@@ -201,7 +201,7 @@
           "GKU-IMG-0003",
           "GKU-RT-0004"
         ],
-        "latency_ms": 128.519,
+        "latency_ms": 90.612,
         "answer_chars": 2957
       }
     },
@@ -216,7 +216,7 @@
         "citation_precision": 0.0,
         "citation_recall": 0.0,
         "valid_citations": [],
-        "latency_ms": 0.003,
+        "latency_ms": 0.002,
         "answer_chars": 146
       },
       "assisted_with_gkd": {
@@ -230,7 +230,7 @@
           "GKU-GEOP-0004",
           "GKU-GEO-0006"
         ],
-        "latency_ms": 174.899,
+        "latency_ms": 87.432,
         "answer_chars": 2949
       }
     },
@@ -245,7 +245,7 @@
         "citation_precision": 0.0,
         "citation_recall": 0.0,
         "valid_citations": [],
-        "latency_ms": 0.003,
+        "latency_ms": 0.002,
         "answer_chars": 147
       },
       "assisted_with_gkd": {
@@ -261,7 +261,7 @@
           "GKU-RT-0005",
           "GKU-RT-0003"
         ],
-        "latency_ms": 145.761,
+        "latency_ms": 82.34,
         "answer_chars": 3475
       }
     },
@@ -276,7 +276,7 @@
         "citation_precision": 0.0,
         "citation_recall": 0.0,
         "valid_citations": [],
-        "latency_ms": 0.003,
+        "latency_ms": 0.002,
         "answer_chars": 145
       },
       "assisted_with_gkd": {
@@ -286,13 +286,13 @@
         "citation_precision": 1.0,
         "citation_recall": 1.0,
         "valid_citations": [
-          "GKU-SHADOW-0002",
           "GKU-SHADOW-0001",
+          "GKU-SHADOW-0002",
           "GKU-SHADOW-0005",
           "GKU-SHADOW-0006",
           "GKU-SHADOW-0003"
         ],
-        "latency_ms": 259.198,
+        "latency_ms": 93.498,
         "answer_chars": 3183
       }
     },
@@ -307,7 +307,7 @@
         "citation_precision": 0.0,
         "citation_recall": 0.0,
         "valid_citations": [],
-        "latency_ms": 0.013,
+        "latency_ms": 0.002,
         "answer_chars": 142
       },
       "assisted_with_gkd": {
@@ -317,13 +317,13 @@
         "citation_precision": 1.0,
         "citation_recall": 1.0,
         "valid_citations": [
-          "GKU-XFORM-0005",
           "GKU-POST-0001",
+          "GKU-XFORM-0005",
           "GKU-RT-0006",
           "GKU-OPT-0004",
           "GKU-RASTER-0004"
         ],
-        "latency_ms": 220.31,
+        "latency_ms": 79.663,
         "answer_chars": 4365
       }
     },
@@ -355,7 +355,7 @@
           "GKU-IMG-0003",
           "GKU-RT-0004"
         ],
-        "latency_ms": 149.763,
+        "latency_ms": 67.138,
         "answer_chars": 2131
       }
     },
@@ -370,7 +370,7 @@
         "citation_precision": 0.0,
         "citation_recall": 0.0,
         "valid_citations": [],
-        "latency_ms": 0.003,
+        "latency_ms": 0.002,
         "answer_chars": 145
       },
       "assisted_with_gkd": {
@@ -388,7 +388,7 @@
           "GKU-SHADOW-0005",
           "GKU-SHADOW-0003"
         ],
-        "latency_ms": 252.66,
+        "latency_ms": 69.317,
         "answer_chars": 4052
       }
     },
@@ -403,22 +403,22 @@
         "citation_precision": 0.0,
         "citation_recall": 0.0,
         "valid_citations": [],
-        "latency_ms": 0.002,
+        "latency_ms": 0.003,
         "answer_chars": 160
       },
       "assisted_with_gkd": {
-        "fact_coverage": 0.6667,
-        "facts_hit": 2,
+        "fact_coverage": 1.0,
+        "facts_hit": 3,
         "facts_total": 3,
         "citation_precision": 1.0,
-        "citation_recall": 0.0,
+        "citation_recall": 1.0,
         "valid_citations": [
           "GKU-MAT-0002",
-          "GKU-ENG-0005",
-          "GKU-ENG-0007"
+          "GKU-MAT-0003",
+          "GKU-ENG-0005"
         ],
-        "latency_ms": 227.518,
-        "answer_chars": 3981
+        "latency_ms": 79.768,
+        "answer_chars": 3022
       }
     },
     {
@@ -451,7 +451,7 @@
           "GKU-GEO-0008",
           "GKU-ANIM-0006"
         ],
-        "latency_ms": 519.548,
+        "latency_ms": 75.188,
         "answer_chars": 4043
       }
     },
@@ -484,7 +484,7 @@
           "GKU-SAMPLE-0001",
           "GKU-SHADOW-0001"
         ],
-        "latency_ms": 245.55,
+        "latency_ms": 68.281,
         "answer_chars": 2886
       }
     },
@@ -518,7 +518,7 @@
           "GKU-SHADOW-0005",
           "GKU-SHADOW-0003"
         ],
-        "latency_ms": 213.916,
+        "latency_ms": 51.587,
         "answer_chars": 4089
       }
     },
@@ -533,7 +533,7 @@
         "citation_precision": 0.0,
         "citation_recall": 0.0,
         "valid_citations": [],
-        "latency_ms": 0.005,
+        "latency_ms": 0.002,
         "answer_chars": 175
       },
       "assisted_with_gkd": {
@@ -541,18 +541,17 @@
         "facts_hit": 4,
         "facts_total": 4,
         "citation_precision": 1.0,
-        "citation_recall": 0.6667,
+        "citation_recall": 1.0,
         "valid_citations": [
-          "GKU-SIM-0010",
-          "GKU-MAT-0008",
-          "GKU-MAT-0003",
           "GKU-MAT-0001",
+          "GKU-MAT-0003",
+          "GKU-MAT-0005",
           "GKU-MAT-0004",
           "GKU-LIGHT-0002",
           "GKU-GI-0003"
         ],
-        "latency_ms": 291.757,
-        "answer_chars": 4541
+        "latency_ms": 98.047,
+        "answer_chars": 2893
       }
     },
     {
@@ -566,7 +565,7 @@
         "citation_precision": 0.0,
         "citation_recall": 0.0,
         "valid_citations": [],
-        "latency_ms": 0.003,
+        "latency_ms": 0.002,
         "answer_chars": 150
       },
       "assisted_with_gkd": {
@@ -574,18 +573,18 @@
         "facts_hit": 3,
         "facts_total": 4,
         "citation_precision": 1.0,
-        "citation_recall": 0.75,
+        "citation_recall": 1.0,
         "valid_citations": [
+          "GKU-MAT-0001",
           "GKU-LIGHT-0001",
           "GKU-RT-0004",
-          "GKU-RT-0007",
           "GKU-RT-0003",
           "GKU-MAT-0002",
           "GKU-SAMPLE-0001",
           "GKU-IMG-0003"
         ],
-        "latency_ms": 191.731,
-        "answer_chars": 3615
+        "latency_ms": 175.936,
+        "answer_chars": 2948
       }
     },
     {
@@ -599,24 +598,24 @@
         "citation_precision": 0.0,
         "citation_recall": 0.0,
         "valid_citations": [],
-        "latency_ms": 0.002,
+        "latency_ms": 0.003,
         "answer_chars": 152
       },
       "assisted_with_gkd": {
-        "fact_coverage": 0.25,
-        "facts_hit": 1,
+        "fact_coverage": 0.5,
+        "facts_hit": 2,
         "facts_total": 4,
         "citation_precision": 1.0,
-        "citation_recall": 0.0,
+        "citation_recall": 0.2,
         "valid_citations": [
+          "GKU-SHADOW-0003",
           "GKU-POST-0003",
           "GKU-RT-0006",
-          "GKU-XFORM-0005",
           "GKU-ANIM-0002",
           "GKU-NUM-0002"
         ],
-        "latency_ms": 213.136,
-        "answer_chars": 4725
+        "latency_ms": 178.38,
+        "answer_chars": 3769
       }
     },
     {
@@ -630,7 +629,7 @@
         "citation_precision": 0.0,
         "citation_recall": 0.0,
         "valid_citations": [],
-        "latency_ms": 0.01,
+        "latency_ms": 0.002,
         "answer_chars": 188
       },
       "assisted_with_gkd": {
@@ -640,13 +639,12 @@
         "citation_precision": 1.0,
         "citation_recall": 1.0,
         "valid_citations": [
+          "GKU-SIM-0001",
           "GKU-SIM-0002",
-          "GKU-SIM-0004",
-          "GKU-SIM-0011",
-          "GKU-SIM-0001"
+          "GKU-SIM-0004"
         ],
-        "latency_ms": 255.547,
-        "answer_chars": 4149
+        "latency_ms": 148.022,
+        "answer_chars": 3209
       }
     },
     {
@@ -670,14 +668,13 @@
         "citation_precision": 1.0,
         "citation_recall": 1.0,
         "valid_citations": [
+          "GKU-RT-0003",
           "GKU-RECON-0003",
           "GKU-RECON-0001",
-          "GKU-RECON-0004",
-          "GKU-RT-0003",
           "GKU-MAT-0002"
         ],
-        "latency_ms": 267.982,
-        "answer_chars": 2736
+        "latency_ms": 171.075,
+        "answer_chars": 2724
       }
     },
     {
@@ -691,7 +688,7 @@
         "citation_precision": 0.0,
         "citation_recall": 0.0,
         "valid_citations": [],
-        "latency_ms": 0.006,
+        "latency_ms": 0.003,
         "answer_chars": 184
       },
       "assisted_with_gkd": {
@@ -707,7 +704,7 @@
           "GKU-ANIM-0002",
           "GKU-NUM-0002"
         ],
-        "latency_ms": 206.093,
+        "latency_ms": 134.899,
         "answer_chars": 3130
       }
     },
@@ -738,7 +735,7 @@
           "GKU-SHADOW-0002",
           "GKU-SHADOW-0003"
         ],
-        "latency_ms": 242.942,
+        "latency_ms": 120.672,
         "answer_chars": 3130
       }
     }
@@ -818,8 +815,8 @@
       "id": "B4-01",
       "intent": "debug",
       "matches": [
-        "GKU-SHADOW-0002",
         "GKU-SHADOW-0001",
+        "GKU-SHADOW-0002",
         "GKU-SHADOW-0005"
       ],
       "hit": true
@@ -828,8 +825,8 @@
       "id": "B4-02",
       "intent": "debug",
       "matches": [
-        "GKU-XFORM-0005",
         "GKU-POST-0001",
+        "GKU-XFORM-0005",
         "GKU-RT-0006"
       ],
       "hit": true
@@ -858,10 +855,10 @@
       "intent": "debug",
       "matches": [
         "GKU-MAT-0002",
-        "GKU-ENG-0005",
-        "GKU-ENG-0007"
+        "GKU-MAT-0003",
+        "GKU-ENG-0005"
       ],
-      "hit": false
+      "hit": true
     },
     {
       "id": "B5-03",
@@ -897,39 +894,39 @@
       "id": "B7-01",
       "intent": "debug",
       "matches": [
-        "GKU-SIM-0010",
-        "GKU-MAT-0008",
-        "GKU-MAT-0003"
+        "GKU-MAT-0001",
+        "GKU-MAT-0003",
+        "GKU-MAT-0005"
       ],
-      "hit": false
+      "hit": true
     },
     {
       "id": "B8-01",
       "intent": "compose",
       "matches": [
+        "GKU-MAT-0001",
         "GKU-LIGHT-0001",
-        "GKU-RT-0004",
-        "GKU-RT-0007"
+        "GKU-RT-0004"
       ],
-      "hit": false
+      "hit": true
     },
     {
       "id": "B8-02",
       "intent": "compose",
       "matches": [
+        "GKU-SHADOW-0003",
         "GKU-POST-0003",
-        "GKU-RT-0006",
-        "GKU-XFORM-0005"
+        "GKU-RT-0006"
       ],
-      "hit": false
+      "hit": true
     },
     {
       "id": "B9-01",
       "intent": "debug",
       "matches": [
+        "GKU-SIM-0001",
         "GKU-SIM-0002",
-        "GKU-SIM-0004",
-        "GKU-SIM-0011"
+        "GKU-SIM-0004"
       ],
       "hit": true
     },
@@ -937,9 +934,9 @@
       "id": "B9-02",
       "intent": "debug",
       "matches": [
+        "GKU-RT-0003",
         "GKU-RECON-0003",
-        "GKU-RECON-0001",
-        "GKU-RECON-0004"
+        "GKU-RECON-0001"
       ],
       "hit": true
     },
@@ -965,7 +962,7 @@
     }
   ],
   "version": "448f87983dcc38f4fd6580d470c2b574d9a19442167a398eb97fa0942ea81ce6",
-  "router_revision": "9378b959cd0e092bc2a11b625e7f75b0d326d90ef46fd47664247cb02243098d",
+  "router_revision": "03c0fb30c98a872f0910ce7bcd48460f3472e74990d654e7c20632001d72a323",
   "inputs": {
     "gkd/capability.py": "2664befb95f505241c61637c8303b6ba981d5027f874e6d1331efab9185ab2fd",
     "tests/capability_testset.json": "c4b80aba9899a1dea3a270106d54f409239c90a866953eb4db5761b5be41d127"

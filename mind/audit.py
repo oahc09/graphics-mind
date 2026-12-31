@@ -34,6 +34,62 @@ def cycles(edges):
     return found
 
 
+def stewardship(db, records, version, unresolved):
+    """Assign all remaining references without changing any approval."""
+    labs = defaultdict(list)
+    for key, raw in db.execute("SELECT id,row FROM labs ORDER BY id"):
+        row = json.loads(raw)
+        for target in row["links"]:
+            labs[row["source"] + ":" + target].append(key)
+    promoted = {k for k, r in records.items() if r["review"] == "promoted"}
+    neighbors = defaultdict(set)
+    for source, a, b in db.execute("SELECT source,start,end FROM edges"):
+        a, b = source + ":" + a, source + ":" + b
+        if a in promoted:
+            neighbors[b].add(a)
+        if b in promoted:
+            neighbors[a].add(b)
+    batches = {}
+    for key, row in sorted(records.items()):
+        if key in promoted:
+            continue
+        kind = row["type"]
+        if neighbors[key] or "LAB-001" in labs[key]:
+            name, owner = "01-dependencies", "渲染算法维护者"
+        elif kind in ("engineering", "engineering-pattern", "visual-effect", "failure-pattern",
+                      "hardware", "performance-model"):
+            name, owner = "02-engineering", "工程案例维护者"
+        elif kind in ("gku", "theory"):
+            name, owner = "03-foundations", "课程与理论维护者"
+        else:
+            name, owner = "04-implementations", "算法与着色器维护者"
+        batch = batches.setdefault(name, dict(owner_role=owner, rollback=version, decisions=Counter(),
+                                              conflicts=[], scope=Counter()))
+        gaps = []
+        if "LAB-001" in labs[key]:
+            gaps.append("GGX 历史积分存在偏差，须按 ggx verify 独立复核")
+        if row["dependency_review"]:
+            gaps.append("先修关系需复核")
+        if row["review"] != "unreviewed":
+            gaps.append("领域尚未晋升，遵守原审核隔离状态")
+        if gaps:
+            batch["conflicts"].append(key)
+        if kind == "gku" and not labs[key]:
+            gaps.append("未直接关联实验，按知识类型补证")
+        decision = "needs_evidence" if gaps else "retain_reference"
+        batch["decisions"][decision] += 1
+        batch["scope"][kind] += 1
+        row["stewardship"] = dict(batch=name, decision=decision, labs=labs[key],
+                                  neighbors=sorted(neighbors[key]),
+                                  reasons=gaps or ["保留原始出处，尚无独立审批"])
+    pending = sum(b["decisions"]["needs_evidence"] for b in batches.values())
+    reviewed = len(promoted)
+    check(sum(sum(b["scope"].values()) for b in batches.values()) + reviewed == len(records),
+          "接管批次与正文数量不一致")
+    return dict(maintained=len(records), reviewed=reviewed, needs_evidence=pending,
+                retain_reference=len(records)-reviewed-pending, unresolved=len(unresolved), batches=batches)
+
+
 def audit(roots, save):
     sources, manifest = index.verified(roots)
     records, licenses, warnings = {}, {}, {}
@@ -63,9 +119,10 @@ def audit(roots, save):
                     body_sha256=digest(packed(body)), domain_version=row.get("domain_version"),
                     decision=row["disposition"], review=row.get("review_status", "unreviewed"),
                     dependency_review=key in flagged)
+        ownership = stewardship(db, records, version, manifest["unresolved"])
     check(len(records) == sum(c["knowledge"] for c in manifest["counts"].values()), "知识映射数量异常")
     gif = validate(sources["gif"], manifest)
-    summary = dict(version=version, coverage=manifest["coverage"], case_replay=cases, gif_validation=gif,
+    summary = dict(version=version, stewardship=ownership, coverage=manifest["coverage"], case_replay=cases, gif_validation=gif,
                    failed=gif["failed"] + cases["failed"] + len(manifest["coverage"]["missing"]) + len(manifest["coverage"]["differences"]),
                    knowledge=len(records), decisions=dict(Counter(
         r["decision"] for r in records.values())), edges=sum(len(s.edges) for s in sources.values()),

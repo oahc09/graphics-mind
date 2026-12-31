@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 from migration import catalog
-from migration.sources import DEFAULTS, check, missing, packed
+from migration.sources import DEFAULTS, RESTORE, check, missing, packed
 from .diagnosis import diagnose
 from .decision import recommend, QUALITY
 from . import assistance, evolution, index, library
@@ -21,9 +21,10 @@ LIBRARY = {"library": ["list", "search", "get"], "course": ["list", "get", "stat
 
 def parser():
     p = argparse.ArgumentParser(description="Graphics Mind · 图形知识、实验与领域版本")
-    for s, root in DEFAULTS.items():
-        p.add_argument("--" + s + "-root", type=Path, default=root)
+    p.add_argument("--demo", action="store_true", help="仅查询独立教学样例")
     cmds = p.add_subparsers(dest="cmd", required=True)
+    from . import learning
+    learning.parser(cmds)
     evolution.parser(cmds)
     capability = cmds.add_parser("capability")
     capability.add_argument("action", choices=["run"])
@@ -51,8 +52,13 @@ def parser():
     audit.add_argument("--json", action="store_true")
     web = cmds.add_parser("web")
     web.add_argument("--port", type=int, default=8765)
+    ggx = cmds.add_parser("ggx")
+    ggx.add_argument("action", choices=["verify"])
+    ggx.add_argument("--json", action="store_true")
     workspace = cmds.add_parser("workspace")
-    workspace.add_argument("action", choices=["build", "init", "verify"])
+    workspace.add_argument("action", choices=["build", "init", "verify", "import", "recover", "evidence"])
+    for source in DEFAULTS:
+        workspace.add_argument("--" + source + "-root", type=Path)
     workspace.add_argument("--json", action="store_true")
     for name in ("doctor", "inventory", "assets", "validate", "index", "knowledge", "algorithm", "graph", "assist", "diagnose", "recommend", "skill", "lab", "domain", "runtime", "benchmark", "adapter", "review", *LIBRARY):
         cmd = cmds.add_parser(name)
@@ -139,8 +145,18 @@ def parser():
 
 
 def run(args):
-    roots = {"gif": args.gif_root, "gkd": args.gkd_root}
+    roots = DEFAULTS.copy()
     offline = (index.HOME / "offline.json").is_file()
+    if args.cmd == "learn":
+        from .learning import run as learn
+        return learn(args, offline)
+    if getattr(args, "demo", False):
+        check(not offline, "只读 Skill 不包含教学样例")
+        from .demo import run as demo
+        return demo(args)
+    if args.cmd == "ggx":
+        from .ggx import verify
+        return verify()
     if args.cmd == "source" and (args.online or args.only is not None):
         check(args.online and args.action == "verify" and not args.key and not args.kind and not args.snapshot,
               "请使用 source verify --online [--only 分组或ID]")
@@ -190,7 +206,12 @@ def run(args):
         from .web import serve
         return serve(args.port, roots, run)
     elif args.cmd == "workspace":
-        from .workspace import manage
+        from .workspace import manage, import_inputs
+        check(not offline, "只读 Skill 不支持维护")
+        if args.action == "import":
+            check(args.gif_root and args.gkd_root, "需要 --gif-root 与 --gkd-root")
+            return import_inputs(dict(gif=args.gif_root, gkd=args.gkd_root))
+        check(not args.gif_root and not args.gkd_root, "外部目录仅用于 workspace import")
         return manage(args.action, roots)
     elif args.cmd == "skill":
         from .skill import manage
@@ -227,9 +248,10 @@ def run(args):
                 m = index.meta(db, "manifest")
                 check(db.execute("PRAGMA integrity_check").fetchone()[0] == "ok", "索引损坏")
                 return dict(status="OK", mode="offline", version=m["version"], unresolved=m["unresolved"])
-        check(not absent, f"缺少来源 {absent}")
+        check(not absent, f"缺少来源 {absent}，{RESTORE}")
         return dict(python=sys.version.split()[0], fts5=True, sources=list(roots), status="OK")
     if args.cmd == "index":
+        check(not absent, f"缺少来源 {absent}，{RESTORE}")
         if (index.HOME / "workspace.json").exists() and not index.DB.exists():
             from .workspace import manage
             return manage("init", roots)
@@ -259,12 +281,16 @@ def run(args):
             return manifest
         return dict(counts=manifest["counts"], version=manifest["version"], saved=args.save,
                     unresolved=manifest["unresolved"])
-    check(not absent or args.snapshot, f"缺少来源 {absent}，可用 --snapshot 查询上次快照")
+    check(not absent or args.snapshot, f"缺少来源 {absent}，{RESTORE}，可用 --snapshot 查询上次快照")
     with closing(index.snapshot()) as db:
         m = index.meta(db, "manifest")
+        from .domains import ACTIVE, saved, anchor
+        if not offline and ACTIVE.exists():
+            check(saved() == anchor(m), "索引与活动清单不一致，请核对后执行 workspace recover")
         result = dict(version=m["version"], missing_sources=list(absent), snapshot=True, offline=offline)
         from .review import statuses, blocked
         result["domain_reviews"] = statuses(m)
+        result["review_scope"] = "仅标为 promoted 的条目通过本地审核，其他材料仅供参考。"
         withheld = blocked(m)
         if withheld:
             # Read-only inspection of a withheld topic returns its status only.
@@ -401,7 +427,7 @@ def main():
         return 1
     if not args.json and "domain_reviews" in result:
         print("领域审核", result["domain_reviews"])
-    if args.json:
+    if args.json or args.demo:
         sys.stdout.buffer.write(packed(result) + b"\n")
     elif "recommendation" in result:
         pick = result["recommendation"]

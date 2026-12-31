@@ -4,3 +4,4 @@ __pycache__/
 reports/inventory.json
 reports/assets.json
 dist/
+/knowledge/inputs/

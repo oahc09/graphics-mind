@@ -1,5 +1,7 @@
 # Graphics Mind 综合验收
 
+本页保留 2026-12-27 的验收范围。当前交付及各项变化见 [M30–M38 验收记录](m30-m38.md)。
+
 2026-12-27 · 三个领域已通过独立 AI 审核及本地晋升，正式打包门槛通过。当前版本 `448f87983dcc38f4fd6580d470c2b574d9a19442167a398eb97fa0942ea81ce6`。
 
 独立工作区（本地生成 `dist/graphics-mind-workspace.zip`） · 离线 Skill（本地生成 `dist/graphics-mind.zip`） · 文档包（本地生成 `dist/graphics-mind-reports.zip`） · [包摘要与审核对象](package-check.json) · [独立审核清单](domain-review.md)

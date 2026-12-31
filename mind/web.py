@@ -33,6 +33,29 @@ def server(port, roots, run):
             self.end_headers()
             self.wfile.write(body)
 
+        def do_POST(self):
+            # Pure evaluation. Answers stay out of request URLs and server logs.
+            if self.path != "/api/learn":
+                return self.respond(b"{}", status=404)
+            host = f"127.0.0.1:{self.server.server_port}"
+            if self.headers.get("Host") != host or self.headers.get("Origin") != "http://" + host:
+                return self.respond(b"{}", status=403)
+            try:
+                from .learning import catalog, transient
+                size = int(self.headers.get("Content-Length", 0))
+                check(0 < size <= 8192 and self.headers.get_content_type() == "application/json", "请求格式错误")
+                body = json.loads(self.rfile.read(size))
+                check(isinstance(body, dict) and all(isinstance(v, str) for v in body.values()), "参数无效")
+                check(body["version"] == m["version"], "请刷新页面")
+                with closing(index.snapshot()) as db:
+                    check(index.meta(db, "manifest")["version"] == m["version"], "索引已变化，请重启控制台")
+                result = transient(catalog(), body["action"], body.get("cursor", ""), body.get("value", ""))
+                self.respond(packed(result))
+            except ValueError as exc:
+                self.respond(packed(dict(error=str(exc))), status=400)
+            except (OSError, sqlite3.Error, KeyError, TypeError, IndexError, AttributeError, RecursionError):
+                self.respond(packed(dict(error="请重新开始练习并检查本地快照")), status=400)
+
         def do_GET(self):
             if self.headers.get("Host") != f"127.0.0.1:{self.server.server_port}":
                 return self.respond(b"{}", status=403)

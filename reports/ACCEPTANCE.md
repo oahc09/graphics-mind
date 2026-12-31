@@ -13,7 +13,7 @@
 - 262 条来源，登记检查失败 0 项，未联网刷新。
 - 决策回放 1041 例，失败 0 例。
 - GKD 加权覆盖率 100.0%，仅按原库统计口径。
-- 固定模板题库检索前三命中 18/22。
+- 固定模板题库检索前三命中 22/22。
 - 依赖环记录 0 条，未处理的经验引用 0 条。
 - 领域审核 antialiasing = promoted、pbr = promoted、shadows = promoted
 
@@ -55,4 +55,4 @@
 
 详见 [验收数据](acceptance.json)。
 
-本地文档包（本地生成 `dist/graphics-mind-reports.zip`）
+[本地文档包](../dist/graphics-mind-reports.zip)

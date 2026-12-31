@@ -25,10 +25,12 @@ class Pilot(unittest.TestCase):
 
     @classmethod
     def cli(cls, *args, fail=False, roots=None):
-        options = []
-        for s, path in (roots or cls.roots).items():
-            options.extend(["--" + s + "-root", str(path)])
-        p = subprocess.run([sys.executable, "-B", "-m", "mind", *options, *args, "--json"],
+        # Inject fixture roots in this subprocess only. Public CLI roots are workspace-local.
+        paths = {s: str(p) for s, p in (roots or cls.roots).items()}
+        bootstrap = ("from migration.sources import DEFAULTS, Path; "
+                     f"DEFAULTS.update({{s: Path(p) for s,p in {paths!r}.items()}}); "
+                     "from mind.__main__ import main; raise SystemExit(main())")
+        p = subprocess.run([sys.executable, "-B", "-c", bootstrap, *args, "--json"],
                            cwd=cls.base, capture_output=True, encoding="utf-8")
         if p.returncode != int(fail):
             raise AssertionError((args, p.returncode, p.stderr, p.stdout[:160]))
@@ -279,7 +281,10 @@ class Pilot(unittest.TestCase):
         before = self.cli("knowledge", "get", gid)["primary"]
         candidate = dict(kind="gku", title="Regression example", proposed_by="author", domain="D04",
                          target_gku_id=gid, content=dict(question="isolated test question"),
-                         source_ids=["SRC-GAMES101-HOME"], evidence=["reports/labs/lab-01.json"],
+                         source_ids=["SRC-GAMES101-HOME"], evidence=["knowledge/D04/GKU-RASTER-0001.json"],
+                         verification=dict(type="theory", basis=gid, locator="L05", symbols="A = signed area",
+                                           assumptions="non-degenerate", derivation="weights sum to one",
+                                           boundary="skip A=0"),
                          rationale="test in temporary checkout")
 
         def promote():
@@ -287,15 +292,17 @@ class Pilot(unittest.TestCase):
             cid = self.cli("evolution", "propose", str(path))["id"]
             self.cli("evolution", "promote", cid, "--actor", "editor", fail=True)
             self.cli("evolution", "validate", cid, "--regression-passed", "--regression-suite", "pilot")
-            self.cli("evolution", "review", cid, "--reviewer", "Author", "--approve", fail=True)
-            self.cli("evolution", "review", cid, "--reviewer", "reviewer", "--approve")
+            self.cli("evolution", "review", cid, "--reviewer", "Author", "--approve", "--comment", "self", fail=True)
+            self.cli("evolution", "review", cid, "--reviewer", "reviewer", "--approve", "--comment", "fixture only")
             self.cli("evolution", "promote", cid, "--actor", "author", fail=True)
             return self.cli("evolution", "promote", cid, "--actor", "editor")
 
         self.assertEqual(promote()["version"], 1)
         self.assertEqual(self.cli("knowledge", "get", gid)["primary"]["data"]["question"], "isolated test question")
         candidate.update(kind="experience", title="isolated regression experience",
-                         content=dict(gkus=[gid], symptom="banding", fix="dither"))
+                         evidence=["reports/labs/lab-01.json"], verification=dict(type="experience", scope="cpu_reference"),
+                         content=dict(gkus=[gid], scene="triangles", symptom="jaggies", fix="SSAA", scope="CPU",
+                                      reproduction="run LAB-01", exclusions="same camera", failure_conditions="motion"))
         self.assertEqual(promote()["version"], 2)
         result = self.cli("library", "search", "isolated regression experience")
         self.assertEqual(result["hits"][0]["id"], "EXP-015")

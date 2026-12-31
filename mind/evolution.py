@@ -8,7 +8,7 @@ import re
 import sqlite3
 
 from migration.sources import HOME, check, digest, packed
-from . import index, workspace, runner
+from . import evolution_types, index, workspace, runner
 
 ROOT = HOME / "knowledge/evolution"
 
@@ -26,7 +26,7 @@ def parser(commands):
         if name in ("validate", "review", "promote"):
             sub.add_argument("candidate_id")
         if name == "validate":
-            sub.add_argument("--regression-passed", action="store_true")
+            sub.add_argument("--regression-passed", action="store_true", help="兼容旧命令，实际依据由验证方案确定")
             sub.add_argument("--regression-suite", default="")
         if name == "review":
             sub.add_argument("--reviewer", required=True)
@@ -163,7 +163,9 @@ def propose(data, records, state):
         similarity = len(words & title) / len(words | title)
         if similarity >= 0.8:
             c["duplicates"].append(dict(type="near_duplicate_title", id=other, similarity=similarity))
-    c.update(content=content, base=digest(packed(records[key][1])) if key else None)
+    c.update(content=content, base=digest(packed(records[key][1])) if key in records else None,
+             verification=data.get("verification"))
+    evolution_types.validate(c, records)
     return c
 
 
@@ -172,6 +174,7 @@ def proof(c, root, records):
     for sid in c["source_ids"]:
         check(sid in records and records[sid][0]["kind"] == "source", f"未登记来源 {sid}")
         hashes[sid] = records[sid][1].get("sha256")
+        check(re.fullmatch("[a-f0-9]{64}", hashes[sid] or ""), f"来源缺少摘要 {sid}")
     evidence = {}
     for path in c["evidence"]:
         check(not Path(path).is_absolute() and ".." not in Path(path).parts, "证据路径越界")
@@ -189,8 +192,12 @@ def promote(c, state, event, records, unresolved):
         check((digest(packed(prior[1])) if prior else None) == c["base"], "提案后目标发生变化")
         body = dict(prior[1]) if prior else {}
         body.update(c["content"])
-        body.update(id=key, domain=c["domain"], status="ACCEPTED",
-                    sources=[dict(source_id=s, locator=c["id"]) for s in c["source_ids"]])
+        sources = list(body.get("sources", []))
+        for sid in c["source_ids"]:
+            citation = dict(source_id=sid, locator=c["verification"].get("locator", c["verification"].get("lab")))
+            if citation not in sources:
+                sources.append(citation)
+        body.update(id=key, domain=c["domain"], status="ACCEPTED", sources=sources)
     else:
         reserved = set(records) | {w["missing"] for w in unresolved}
         number = 1
@@ -199,12 +206,16 @@ def promote(c, state, event, records, unresolved):
         body = c["content"].copy()
         body.setdefault("gkus", [])
         body.update(id=f"EXP-{number:03d}", title=c["title"], source_ids=c["source_ids"], evidence=c["evidence"])
-    body.update(verified_source_hashes=c["proof"]["sources"],
-                evolution=dict(promoted_from=c["id"], version=version, approved_by=c["review"]["actor"]))
+    body.setdefault("verified_source_hashes", {}).update(c["proof"]["sources"])
+    body.setdefault("evolution", {}).update(promoted_from=c["id"], version=version,
+                                            approved_by=c["review"]["actor"], verification=c["verification"])
     event.update(version=version, body=body, kind=c["kind"], base=c["base"], proof=c["proof"], status="PROMOTED")
 
 
 def regression(c, manifest, roots):
+    spec = c["verification"]
+    if spec["type"] == "theory":
+        return dict(type="theory", basis=spec["basis"], locator=spec["locator"], runs=[])
     targets = set(c["content"].get("gkus", [])) if c["kind"] == "experience" else {c["target_gku_id"]}
     labs = {r["record_id"]: r for r in manifest["items"] if r["kind"] == "lab" and r["source"] == "gkd"
             and r["relative_path"] in c["evidence"]}
@@ -212,17 +223,24 @@ def regression(c, manifest, roots):
           "回归必须提供覆盖提案知识的实验报告")
     runner.prepare(roots)
     result = runner.command("lab", "run", sorted(labs))
+    result["type"] = spec["type"]
     check(not result["failed"], "关联实验未通过")
     for row in result["runs"]:
         comparison = runner.compare_lab(row["run_id"])
         runner.check_comparison(comparison)
         check(not comparison["blockers"], "关联实验有未完成项")
         row["sha256"] = digest((runner.RUNS / row["run_id"] / "record.json").read_bytes())
+        if spec["type"] == "algorithm" and row["key"] == spec["lab"]:
+            result["comparison"] = evolution_types.compare(spec, runner.read_run(row["run_id"], "lab"))
+    check(spec["type"] != "algorithm" or "comparison" in result, "缺少独立对照结果")
     return result
 
 
 def verify_validation(c, roots):
     result = c.get("validation", {}).get("regression")
+    if result and result.get("type") == "theory":
+        check(result == regression(c, None, roots), "理论验收依据已变化")
+        return
     check(result and result["runs"], "需要重新执行实验验证")
     version = runner.current_runtime(roots)
     for row in result["runs"]:
@@ -275,25 +293,30 @@ def handle(args, roots):
         event.update(version=version, status="ROLLED_BACK")
     elif action == "propose":
         c = propose(json.loads(args.file.read_bytes()), records, state)
-        check(all(p in m["inputs"]["gkd"] or p == "README.md" for p in c["evidence"]),
+        check(all(p in m["inputs"]["gkd"] for p in c["evidence"]),
               "需要可随工作区交付的 GKD 证据文件")
         c.update(proof=proof(c, root, records), parent_version=state["current_version"])
+        check(all(m["inputs"]["gkd"].get(p) == sha for p, sha in c["proof"]["evidence"].items()),
+              "证据与活动索引不符")
         event.update(candidate=c, id=c["id"], status=c["status"], duplicates=c["duplicates"], conflicts=c["conflicts"])
     else:
         c = items[args.candidate_id]
         event.update(id=c["id"])
         check(c["parent_version"] == state["current_version"], "提案基线已变化，请重新提案")
+        evolution_types.validate(c, records)
         check(c["proof"] == proof(c, root, records), "证据或来源发生变化")
         if action == "validate":
             check(c["status"] in ("CANDIDATE", "NEEDS_REVIEW", "VALIDATED"), "当前候选不能校验")
-            passed = args.regression_passed and not c["duplicates"]
+            passed = not c["duplicates"]
             if passed:
                 event["regression"] = regression(c, m, roots)
             event.update(status="DUPLICATE" if c["duplicates"] else "VALIDATED" if passed else "NEEDS_REVIEW",
-                         suite=args.regression_suite or "unit", passed=passed, source="lab" if passed else "unverified")
+                         suite=args.regression_suite or c["verification"]["type"], passed=passed,
+                         source=c["verification"]["type"] if passed else "unverified")
         elif action == "review":
             if args.approve:
                 verify_validation(c, roots)
+                check(args.comment.strip(), "批准需记录独立复核依据和限制")
             actor = args.reviewer.strip()
             check(c["status"] == "VALIDATED" and actor and actor.casefold() != c["proposed_by"].casefold(),
                   "需通过校验且审核人与提案者不同")

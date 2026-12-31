@@ -17,9 +17,15 @@ SCRIPT = """
 import json, os, sys
 sys.path.insert(0, os.getcwd())
 from gkd.assist import assist
+from ranking import install
 query = json.load(sys.stdin)
+install(query.get("intent"))
 if query:
     result = assist(**query)
+    if result["intent"] == "compose":
+        from gkd.registry import load_json
+        for evidence, hit in zip(result["evidence"], result["matches"]):
+            evidence["failure_boundaries"] = load_json(hit["path"])["failure_boundaries"]
 else:
     from gkd import capability
     result = capability.run_capability_benchmark()
@@ -43,6 +49,9 @@ def execute(db, manifest, root, args=None):
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp).resolve()
         _, revision = adapters.prepare(work, db, root)
+        ranking = Path(__file__).with_name("ranking.py").read_bytes()
+        (work / "ranking.py").write_bytes(ranking)
+        revision = digest(packed([revision, digest(ranking)]))
         if not args:
             from .workspace import read
             inputs = {}
@@ -61,8 +70,8 @@ def execute(db, manifest, root, args=None):
         check(result["items"], "能力题库为空")
         hits = [r for r in result["routing"] if r["hit"] is not None]
         check(len(hits) == result["retrieval"]["eligible_items"] and len(hits) >= 22
-              and sum(r["hit"] for r in hits) >= 18
-              and sum(r["hit"] for r in hits) / len(hits) >= 18 / 22, "检索低于已验收的 18/22 基线")
+              and sum(r["hit"] for r in hits) == result["retrieval"]["top3_hit"]
+              and sum(r["hit"] for r in hits) / len(hits) >= 20 / 22, "检索结果不一致或低于 20/22 基线")
         result["inputs"] = inputs
         return result
     result["legacy"] = {k: result.pop(k) for k in ("entry", "workflow")}

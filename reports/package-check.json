@@ -1,8 +1,8 @@
 {
   "packages": {
-    "graphics-mind.zip": "4285ca1e2343ee9920495d560f550fc22948483de4cad95b2e5587dba49dfb79",
-    "graphics-mind-reports.zip": "3273405bf7d61be578de62d3e7cee5ae23c16c9476761ae2d4e5e5fd602bc087",
-    "graphics-mind-workspace.zip": "1432cb88917c7e5af1befcb9c76176eb56e1cc02814b758bffba74ede61bd879"
+    "graphics-mind.zip": "f34fd4841bea71997dbec498fa0e1767dce193c7a1c75145c155894294124750",
+    "graphics-mind-reports.zip": "417260a463987698d26312de1e7b6ba30b99e8800673cf9a1af6d904f1e5e1d8",
+    "graphics-mind-workspace.zip": "36817441dac2b42350eb14819aa64da9bdfa26f0550101a42012a33e7acbb73f"
   },
   "version": "448f87983dcc38f4fd6580d470c2b574d9a19442167a398eb97fa0942ea81ce6",
   "reviews": {
@@ -101,8 +101,8 @@
     "gif": [],
     "gkd": []
   },
-  "workspace_files": 3804,
-  "skill_files": 48,
+  "workspace_files": 3826,
+  "skill_files": 55,
   "diagnostic_references": {
     "records": {
       "DIAG-020": {

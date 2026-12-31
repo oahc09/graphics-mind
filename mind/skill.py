@@ -32,6 +32,7 @@ def bundle(roots, require_promoted=False):
     data.update({"core/planners/" + name: body for name, body in files(roots["gkd"]).items()})
     for name in ("SKILL.md", "scripts/run.py"):
         data[name] = (HOME / "skills" / NAME / name).read_bytes()
+    data["core/registry/learning/shadows.json"] = (HOME / "registry/learning/shadows.json").read_bytes()
     for folder in ("mind", "migration"):
         for p in sorted((HOME / folder).glob("*.py")):
             data["core/" + folder + "/" + p.name] = p.read_bytes()

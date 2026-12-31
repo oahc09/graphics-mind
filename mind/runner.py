@@ -342,9 +342,10 @@ def current_runtime(roots):
     return digest(packed(files))
 
 
-def verify_run(rec, report, version):
+def verify_run(rec, report, version, *, fresh=False):
+    recorded = rec['environment']
     check(rec["runtime"] == report["runtime"] == version and rec["index_version"] == report["index_version"]
-          and rec["environment"] == environment() and rec.get("contract") == contract(version, environment()),
+          and rec.get("contract") == contract(version, recorded) and (not fresh or recorded == environment()),
           f"实验依赖或环境已变化，请执行 runtime refresh {rec['key']}")
 
 

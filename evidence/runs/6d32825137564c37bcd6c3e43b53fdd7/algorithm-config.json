@@ -1,6 +1,0 @@
-{
-  "shader": "implementations/wgsl/particle_update.wgsl (unmodified)",
-  "N": 262144,
-  "steps": 10,
-  "seed": 5
-}

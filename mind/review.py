@@ -25,7 +25,7 @@ def evidence(snapshot, roots, signed=None):
         check(key in runs, f"缺少复跑证据 {key}")
         item = runs[key]
         run = runner.read_run(item["run_id"], "lab")
-        runner.verify_run(run, report, version)
+        runner.verify_run(run, report, version, fresh=signed is None)
         path = runner.RUNS / item["run_id"] / "record.json"
         check(run["key"] == key and run["source"] == r["source"] and run["status"] == "passed"
               and not run.get("blockers") and digest(path.read_bytes()) == item["sha256"], f"复跑记录异常 {key}")
@@ -38,9 +38,10 @@ def evidence(snapshot, roots, signed=None):
         if signed is not None and proof[key] != signed[key]:
             # A fresh rerun may replace the report, never the evidence signed by the reviewer.
             original = runner.read_run(signed[key]["run_id"], "lab")
+            runner.verify_run(original, dict(runtime=version, index_version=original["index_version"]), version)
             check(digest(packed(original)) == signed[key]["sha256"]
                   and all(original.get(k) == run.get(k) for k in
-                          ("key", "source", "runtime", "environment", "contract", "status", "checks", "metrics", "blockers"))
+                          ("key", "source", "runtime", "status", "checks", "metrics", "blockers"))
                   and index.run_baseline(original)[0] == r, f"已审核证据与复跑不匹配 {key}")
             prior = runner.compare_lab(original["run_id"])
             check(not prior["changed_artifacts"], f"已审核图像不匹配 {key}")

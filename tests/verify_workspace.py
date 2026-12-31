@@ -187,14 +187,16 @@ with tempfile.TemporaryDirectory() as tmp:
         print(engine, "OK")
     run("skill", "uninstall", str(install.parent))
     proposal = root / "experience.json"
-    proposal.write_text(json.dumps(dict(kind="experience", title="Temporary test gradient banding",
-        proposed_by="test-author", content=dict(symptom="banding", fix="dither", gkus=["GKU-RASTER-0001"]),
+    proposal.write_text(json.dumps(dict(kind="experience", title="Temporary test jaggies",
+        verification=dict(type="experience", scope="cpu_reference"),
+        proposed_by="test-author", content=dict(symptom="jaggies", fix="SSAA", gkus=["GKU-RASTER-0001"],
+            scene="triangles", scope="CPU", reproduction="run LAB-01", exclusions="same camera", failure_conditions="motion"),
         source_ids=["SRC-GAMES101-HOME"], evidence=["reports/labs/lab-01.json"], rationale="isolated test")))
     cid = run("evolution", "propose", str(proposal))["id"]
     run("evolution", "validate", cid, "--regression-passed", "--regression-suite", "workspace")
-    run("evolution", "review", cid, "--reviewer", "test-reviewer", "--approve")
+    run("evolution", "review", cid, "--reviewer", "test-reviewer", "--approve", "--comment", "CPU fixture only")
     run("evolution", "promote", cid, "--actor", "test-editor")
-    assert run("knowledge", "get", "EXP-015")["primary"]["data"]["title"] == "Temporary test gradient banding"
+    assert run("knowledge", "get", "EXP-015")["primary"]["data"]["title"] == "Temporary test jaggies"
     run("evolution", "rollback", "--actor", "test-editor")
     assert run("workspace", "verify") == baseline
     print("standalone evolution and rollback OK", flush=True)

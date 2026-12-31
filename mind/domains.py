@@ -1,4 +1,4 @@
-"""Immutable domain candidates. The active pointers live in the published SQLite snapshot."""
+"""Immutable domain candidates. Active pointers are mirrored to a recovery manifest."""
 import json
 import re
 from contextlib import closing
@@ -8,12 +8,29 @@ from migration.sources import HOME, check, digest, packed
 VERSIONS = HOME / "knowledge" / "versions"
 
 
+ACTIVE = HOME / "knowledge/active.json"
+
+
+def anchor(m):
+    return dict(version=m["version"], domains=m["domains"], reviews=m.get("reviews", {}))
+
+
+def saved():
+    raw = json.loads(ACTIVE.read_bytes())
+    data = raw["active"]
+    check(digest(packed(data)) == raw["sha256"], "活动版本清单损坏")
+    return data
+
+
 def state(path):
-    from .index import snapshot, meta
+    from .index import snapshot, meta, DB
+    active = saved() if path == DB and ACTIVE.exists() else None
     if not path.exists():
-        return {}
+        return active["domains"] if active else {}
     with closing(snapshot(path)) as db:
-        return meta(db, "manifest").get("domains", {})
+        m = meta(db, "manifest")
+        check(active is None or active == anchor(m), "索引与活动清单不一致，请核对后执行 workspace recover")
+        return m["domains"]
 
 
 def candidate(domain, sources, manifest):
@@ -114,9 +131,10 @@ def verify_candidate(domain, saved, upstream):
 def apply(sources, manifest, histories):
     for domain, history in histories.items():
         version = history[-1]
-        saved = load(domain, version)
-        if "parent" in saved:
-            check(len(history) >= 2 and history[-2] == saved["parent"], "修订基线与历史不一致")
+        for pos, revision in enumerate(history):
+            saved = load(domain, revision)
+            if "parent" in saved:
+                check(pos > 0 and history[pos-1] == saved["parent"], "修订基线与历史不一致")
         live = candidate(domain, sources, manifest)
         check(saved["mapping"] == live["mapping"] and saved["evidence"] == live["evidence"],
               f"{domain} 映射或证据已变化，需重新生成候选或回退")

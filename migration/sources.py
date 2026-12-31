@@ -4,10 +4,8 @@ import json
 from pathlib import Path
 
 HOME = Path(__file__).resolve().parents[1]
-DEFAULTS = {"gif": HOME.parent / "graphics-intelligence-foundation",
-            "gkd": HOME.parent / "graphics-knowledge-distillation"}
-if (HOME / "workspace.json").exists() or (HOME / "knowledge/inputs").exists():
-    DEFAULTS = {s: HOME / "knowledge/inputs" / s for s in DEFAULTS}
+DEFAULTS = {s: HOME / "knowledge/inputs" / s for s in ("gif", "gkd")}
+RESTORE = "请从完整备份解压并执行 workspace init，或使用 --demo index rebuild 初始化公开示例"
 
 
 def check(condition, message):
@@ -225,7 +223,7 @@ class Source:
 def collect(roots):
     from .coverage import compute
     absent = missing(roots)
-    check(not absent, f"缺少来源 {absent}")
+    check(not absent, f"缺少来源 {absent}，{RESTORE}")
     sources = {s: Source(s, r) for s, r in roots.items()}
     for src in sources.values():
         src.load()

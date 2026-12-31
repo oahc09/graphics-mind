@@ -1,0 +1,5 @@
+# Ordinary runs and intermediate snapshots stay local. Existing tracked evidence
+# remains versioned. For new published evidence, explicitly include the run's
+# record, its artifacts and the matching baseline after verifying references.
+/runs/*
+/baselines/*.json

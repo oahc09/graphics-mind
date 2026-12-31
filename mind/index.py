@@ -57,7 +57,7 @@ def meta(db, name):
 
 
 def run_baseline(run):
-    if DB.exists():
+    if DB.exists() and not (HOME / "evidence/baselines" / (run["index_version"] + ".json")).is_file():
         with closing(snapshot()) as db:
             return lab_baseline(db, run["index_version"], run["key"])
     return lab_baseline(None, run["index_version"], run["key"])
@@ -137,10 +137,42 @@ def verified(roots, histories=None):
     return sources, manifest
 
 
-def rebuild(roots, path=DB, histories=None, expected=None):
+@contextmanager
+def publication(path, manifest):
+    if path != DB:
+        with replacement(path) as tmp:
+            yield tmp
+        return
+    active = domains.ACTIVE
+    old = active.read_bytes() if active.exists() else None
+    data = domains.anchor(manifest)
+    new = packed(dict(active=data, sha256=digest(packed(data))))
+    switched = False
+    try:
+        with replacement(path) as tmp:
+            yield tmp
+            if old != new:
+                with replacement(active) as staged:
+                    staged.write_bytes(new)
+                switched = True
+    except BaseException:
+        if switched:
+            if old is None:
+                active.unlink()
+            else:
+                with replacement(active) as staged:
+                    staged.write_bytes(old)
+        raise
+
+
+def rebuild(roots, path=DB, histories=None, expected=None, recovery=None):
     before = domains.state(path)
     check(expected is None or before == expected, "领域版本已变化，请重新核对")
     sources, manifest = verified(roots, before if histories is None else histories)
+    if recovery is not None:
+        check(domains.anchor(manifest) == recovery, "恢复结果与活动清单不一致")
+    if path == DB and domains.ACTIVE.exists() and expected is None and histories is None:
+        check(domains.saved()["reviews"] == manifest.get("reviews", {}), "审批链与活动清单不一致")
     for domain, history in manifest["domains"].items():
         if history != before.get(domain, []):
             check(not any(r.get("upstream_changed") for r in manifest["items"]
@@ -156,7 +188,7 @@ def rebuild(roots, path=DB, histories=None, expected=None):
                 check(len(old["version"]) == 64 and all(c in "0123456789abcdef" for c in old["version"]),
                       "旧版本格式错误")
                 archive_labs(db, old["version"])
-    with replacement(path) as tmp:
+    with publication(path, manifest) as tmp:
         with closing(sqlite3.connect(tmp)) as db:
             db.executescript("""
                 CREATE TABLE meta(key TEXT PRIMARY KEY, value BLOB);
@@ -217,7 +249,7 @@ def lookup(db, manifest, query):
                       if origin["record_id"] == ids[origin["source"]] or
                       (origin["source"] == "gif" and origin["record_id"] in ids["variants"])), None)
     if not topic:
-        return dict(primary=primary)
+        return dict(primary=primary, review=primary["origin"].get("review_status", "unreviewed"))
     ids = mappings[topic]
     algorithm = record(db, ids["gif"], "gif")["data"]
     unit = record(db, ids["gkd"], "gkd")["data"]
