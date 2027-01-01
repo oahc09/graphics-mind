@@ -12,7 +12,11 @@ ACTIVE = HOME / "knowledge/active.json"
 
 
 def anchor(m):
-    return dict(version=m["version"], domains=m["domains"], reviews=m.get("reviews", {}))
+    data = dict(version=m["version"], domains=m["domains"], reviews=m.get("reviews", {}))
+    for name in ("intake", "evolution"):
+        if name in m:
+            data[name] = m[name]
+    return data
 
 
 def saved():
@@ -38,7 +42,8 @@ def candidate(domain, sources, manifest):
     check(topics, f"未知领域 {domain}")
     records = {}
     for name, ids in topics.items():
-        for source, src in sources.items():
+        for source in ("gif", "gkd"):
+            src = sources[source]
             for key in [ids[source]] + (ids["variants"] if source == "gif" else []):
                 row, body = src.docs[key]
                 records[source + ":" + key] = dict(origin=row, body=body)

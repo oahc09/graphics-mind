@@ -1,6 +1,7 @@
 # Preserve exact bytes for version IDs, reviewed evidence and package manifests.
 * whitespace=cr-at-eol
 knowledge/** -text
+knowledge/intake/*.jsonl text eol=lf
 knowledge/datasets/*.jsonl text eol=lf
 evidence/** -text
 *.webp binary

@@ -1,5 +1,6 @@
 __pycache__/
 *.pyc
+/knowledge/evolution/writing.sqlite*
 .local/
 /reports/
 /web/studio.png

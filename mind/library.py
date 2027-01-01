@@ -42,7 +42,7 @@ def course_view(db, key, action):
     data = record(db, cid, "gkd")
     check(data["origin"]["kind"] == "course", "需要课程编号")
     info = data["data"].copy()
-    historical = info.pop("historical_coverage")
+    historical = info.pop("historical_coverage", None)
     lectures, homeworks, units = [], [], []
     for row, raw in db.execute("SELECT row,data FROM docs WHERE source='gkd' ORDER BY rowid"):
         kind = json.loads(row)["kind"]
@@ -56,6 +56,9 @@ def course_view(db, key, action):
                 (lectures if kind == "lecture" else homeworks).append(item)
     if action == "status":
         return dict(course=info, lectures=lectures, homeworks=homeworks)
+    if data["origin"].get("relative_path") == "intake/events.jsonl":
+        return dict(course=cid, lectures_total=len(lectures), gku_count=len(info["gku_ids"]),
+                    scope="课程级关联，未逐讲验证")
     return dict(course=cid, lectures_total=len(lectures), lectures_mapped=sum(bool(l["gku_ids"]) for l in lectures),
                 homeworks_total=len(homeworks), homeworks_with_deliverable=sum(
                     bool(h.get("deliverable") and h["gku_ids"]) for h in homeworks),
@@ -97,7 +100,10 @@ def sources(db, args):
         ref["source_id"] not in gkd for ref in g["sources"])]
     today = date.today()
     stale = [k for k, v in gif.items() if (today - date.fromisoformat(v["checked_at"])).days > 7]
-    return dict(scope="本地登记与历史日志，未联网复验", failed=len(set(bad)) + len(missing),
+    native = [r for s, r in rows if s == "mind"]
+    invalid = [r["id"] for r in native if digest(r["excerpt"].encode()) != r["sha256"]]
+    return dict(scope="本地登记与历史日志，未联网复验", failed=len(set(bad)) + len(missing) + len(invalid),
+                **({"mind": dict(entries=len(native), invalid=invalid)} if native else {}),
                 gif=dict(entries=len(gif), by_result=dict(Counter(r["result"] for r in gif.values())),
                          stale_over_7_days=len(stale), as_of=today.isoformat()),
                 gkd=dict(sources_total=len(gkd), sources_fetched=len(gkd)-len(unavailable),

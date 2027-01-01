@@ -98,7 +98,7 @@ def audit(roots, save):
         check(index.meta(db, "manifest") == manifest, "索引与当前输入不一致，请重新建库")
         cases = replay(db, manifest, "audit")
         for source, src in sources.items():
-            license_file = "LICENSE" if source == "gif" else "LICENSE-CONTENT"
+            license_file = "LICENSE" if source in ("gif", "mind") else "LICENSE-CONTENT"
             license_path = (src.root / license_file).resolve()
             check(license_path.is_relative_to(src.root), "许可路径越界")
             licenses[source] = dict(path=license_file, sha256=digest(license_path.read_bytes()))

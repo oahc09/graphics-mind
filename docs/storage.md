@@ -9,6 +9,8 @@
 
 ## 编辑与重建
 
+按[统一摄入指南](ingest.md)维护新增资料。审核前的原生知识、来源与参考资料留在 `.local/ingest.sqlite`，发布和回退写入 `knowledge/intake/events.jsonl`。GKU 知识与经验使用原有演进事件。活动清单记录摄入事件数量和链尾摘要，普通重建拒绝历史倒退。运行时通过 .local/workspace.lock.sqlite 协调写入。
+
 知识条目按[数据维护说明](datasets.md)编辑。题库每行包含 `id`、`group` 和 `body`，题目、评分与审核摘要一起维护。正式学习从 SQLite 按题库顺序读取，最小示例直接读取 shadows 组。修改题库后需重建索引。
 
 图片清单使用 `encoding="sha256"`，`data` 为摘要。新增图片时先计算摘要，通过 `migration.objects.write` 将已有和新增对象写入新包，回读验证后更新清单。历史实验可以引用知识包中的对象，移除旧对象前须核对全部归档。网页路径由资源映射解析，软阴影原图另与 M37 测量凭据核对。

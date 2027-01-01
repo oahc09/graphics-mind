@@ -6,6 +6,7 @@ from migration.sources import check
 from . import domains, index, review
 
 PROMPTS = {
+    "concept": ("说明结论及其成立条件，再举一个不适用的例子。", "question summary reasoning limitations source_ids"),
     "course": ("这门课研究哪些问题？选一讲，规划一次能检验理解的练习。", "direction lecture_count homework_count"),
     "lecture": ("用自己的话解释本讲的一个核心概念，并给一个图形学例子。", "topics domains"),
     "homework": ("把作业拆成最小实现和验证步骤。怎样判断结果正确？", "required deliverable verification"),
@@ -54,16 +55,24 @@ def card(db, m, key):
         kind, name, data = "lab", lab["title"], json.loads(row[0])
     else:
         source, _, ident = key.partition(":")
-        check(source in ("gif", "gkd") and ident, "请用来源前缀，如 gkd:GAMES202")
+        check(source in ("gif", "gkd", "mind") and ident, "请用来源前缀，如 gkd:GAMES202")
         entry = index.record(db, ident, source)
         data, kind = entry["data"], entry["origin"]["kind"]
         name = title(data, ident)
-        if kind in ("lecture", "homework"):
+        if kind == "concept" and source == "mind":
+            for ref in data["source_ids"] + data["prerequisites"] + data["courses"]:
+                scope = "mind" if ref.startswith("GM-") else "gkd"
+                unit = index.record(db, ref, scope)["data"]
+                linked.append(dict(id=scope + ":" + ref, title=title(unit, ref),
+                                   principle=unit.get("principle", unit.get("summary", ""))))
+        if kind in ("lecture", "homework") or entry["origin"].get("relative_path") == "intake/events.jsonl":
             for ref in data.get("gku_ids", []):
                 unit = index.record(db, ref, "gkd")["data"]
                 linked.append(dict(id="gkd:" + ref, title=title(unit, ref), principle=unit.get("principle", "")))
     prompt, fields = PROMPTS.get(kind, ("这条记录解决什么问题？举例说明依据与适用范围。",
                                        "summary principle statement description conditions tradeoffs"))
+    if key.startswith("gkd:REF-"):
+        fields = "summary locator license " + fields
     keys = [k for k in fields.split() if data.get(k)]
     if not keys:
         keys = [k for k in data if k not in ("id", "title", "name", "kind") and data[k]][:4]

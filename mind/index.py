@@ -80,7 +80,10 @@ def check_lessons(db):
 
 
 def check_datasets(db):
+    from . import intake
     check_lessons(db)
+    check(intake.history()[1] == meta(db, "manifest").get("intake", {}).get("head"),
+          "摄入记录与索引不一致，请先核对历史并重建")
     row = db.execute("SELECT value FROM meta WHERE key='datasets'").fetchone()
     check(row and json.loads(row[0]) == datasets.fingerprint(),
           "JSONL 数据集与索引不一致，请执行 python -B -m mind index rebuild")
@@ -153,7 +156,13 @@ def verified(roots, histories=None):
     from .diagnosis import apply_references
     apply_references(sources["gkd"], manifest)
     evolution.apply(sources["gkd"], manifest)
+    from . import intake
+    intake.apply(sources, manifest)
+    from . import relations
+    relations.project(sources["gkd"], manifest)
     parts = [manifest["inputs"], mapping, manifest["domains"]]
+    if "intake" in manifest:
+        parts.append(manifest["intake"])
     corrections = [r for r in manifest["items"] if r.get("local_relation") or r.get("upstream_relation")]
     if corrections or manifest["unresolved"]:
         parts.append([corrections, manifest["unresolved"], "quarantine-missing-experience-v1"])
@@ -195,10 +204,21 @@ def publication(path, manifest):
         raise
 
 
-def rebuild(roots, path=DB, histories=None, expected=None, recovery=None):
+def rebuild(roots, path=DB, histories=None, expected=None, recovery=None, *, intake_commit=None, evolving=False):
     before = domains.state(path)
     check(expected is None or before == expected, "领域版本已变化，请重新核对")
     sources, manifest = verified(roots, before if histories is None else histories)
+    if path == DB and domains.ACTIVE.exists():
+        saved = domains.saved()
+        previous = saved.get("intake")
+        current = manifest.get("intake")
+        if intake_commit is not None:
+            check(current and current["head"] == intake_commit and
+                  current["count"] == (previous or {}).get("count", 0) + 1, "摄入提交与活动历史不符")
+        else:
+            check(previous == current, "摄入历史与活动清单不一致，禁止重建，请恢复完整事件文件")
+        if not evolving:
+            check(saved.get("evolution") == manifest.get("evolution"), "演进历史与活动清单不一致，禁止重建")
     if recovery is not None:
         check(domains.anchor(manifest) == recovery, "恢复结果与活动清单不一致")
     if path == DB and domains.ACTIVE.exists() and expected is None and histories is None:
@@ -265,6 +285,8 @@ def rebuild(roots, path=DB, histories=None, expected=None, recovery=None):
                 check(digest((src.root / rel).read_bytes()) == sha, f"构建时来源变化 {s}:{rel}")
         if any(isinstance(r, datasets.Dataset) for r in roots.values()):
             datasets.unchanged()
+        from . import intake
+        check(intake.history()[1] == manifest.get("intake", {}).get("head"), "构建时摄入记录发生变化")
         check(mappings() == manifest["mapping"], "构建时映射已变化")
         check(domains.state(path) == before, "构建时活动版本已变化")
         for name, history in {**before, **manifest["domains"]}.items():
@@ -286,6 +308,10 @@ def record(db, key, source=None):
 def lookup(db, manifest, query):
     prefix, sep, key = query.partition(":")
     source, key = (prefix.lower(), key) if sep else (None, query)
+    if source == "mind" and key.startswith("gkd:"):
+        source, key = key.split(":", 1)
+    if source == "gkd" and key.startswith("COURSE:"):
+        key = key.removeprefix("COURSE:")
     # Course IDs such as GAMES202-Final have case-sensitive suffixes.
     if not source or not db.execute("SELECT 1 FROM docs WHERE source=? AND id=?", (source, key)).fetchone():
         key = key.upper()
@@ -297,7 +323,7 @@ def lookup(db, manifest, query):
         primary = record(db, key, source)
         origin = primary["origin"]
         topic = next((t for t, ids in mappings.items()
-                      if origin["record_id"] == ids[origin["source"]] or
+                      if origin["record_id"] == ids.get(origin["source"]) or
                       (origin["source"] == "gif" and origin["record_id"] in ids["variants"])), None)
     if not topic:
         return dict(primary=primary, review=primary["origin"].get("review_status", "unreviewed"))
@@ -332,12 +358,13 @@ def trace(db, query, depth=2, rel="", direction="both"):
     from collections import defaultdict, deque
     check(1 <= depth <= 32, "图谱深度应在 1 至 32 之间")
     prefix, sep, key = query.partition(":")
-    source = prefix.lower() if sep and prefix.lower() in ("gif", "gkd") else None
+    source = prefix.lower() if sep and prefix.lower() in ("gif", "gkd", "mind") else None
     if not source:
         key = query
     matches = db.execute("""
         SELECT source,id FROM (
-            SELECT source,id FROM docs UNION SELECT source,start FROM edges UNION SELECT source,end FROM edges
+            SELECT source,id FROM docs UNION SELECT source,start FROM edges
+            UNION SELECT source,end FROM edges WHERE NOT (source='mind' AND end LIKE 'gkd:%')
         ) WHERE id=? COLLATE NOCASE AND (? IS NULL OR source=?)
     """, (key, source, source)).fetchall()
     check(len(matches) == 1, f"图谱节点不存在或重名，请指定来源与完整 ID {query}")

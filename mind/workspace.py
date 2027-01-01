@@ -10,6 +10,7 @@ LOCK = HOME / "workspace.json"
 ARCHIVE = HOME / "dist/graphics-mind-workspace.zip"
 LOCAL = ("knowledge/datasets/*.jsonl", "knowledge/datasets/images.zip", "THIRD_PARTY_NOTICES.md", "LICENSE", "start-web.ps1", "start-web.bat", "mind/*.py", "web/index.html", "web/*.js", "web/*.css", "web/assets.json",
          "migration/*.py", "knowledge/active.json", "registry/*.json", "registry/learning/*.jsonl", "knowledge/diagnostics/*.json", "knowledge/versions/*/*.json", "knowledge/evolution/*.json",
+         "knowledge/intake/events.jsonl",
          "knowledge/reviews/*/*/*.json", "evidence/baselines/*.json", "evidence/records/*/*.jsonl",
          "evidence/records/*/*.zip", "evidence/acceptance/cpu-acceptance.json", "evidence/acceptance/gpu-acceptance.json",
          "evidence/acceptance/m37.json",

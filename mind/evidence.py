@@ -1,5 +1,6 @@
 """Immutable evidence batches. Archiving a failed run preserves its status."""
 from collections import defaultdict
+from contextlib import contextmanager
 from functools import lru_cache
 import json
 from pathlib import Path, PurePosixPath
@@ -123,6 +124,20 @@ def verify():
         for item in row["artifacts"]:
             artifact(row, item["path"])
     return dict(archived_runs=len(records), objects=len(pool))
+
+
+@contextmanager
+def publishing(ids=(), assets=None):
+    """Only undo the batch created by this writer, never a shared existing batch."""
+    with tempfile.TemporaryDirectory(dir=HOME / ".local", prefix="intake-") as tmp:
+        result = publish(ids, assets)
+        try:
+            yield
+        except BaseException:
+            if result.get("batch"):
+                (BATCHES / result["batch"]).rename(Path(tmp) / "uncommitted")
+                archive.cache_clear()
+            raise
 
 
 def publish(ids, assets=None):

@@ -55,7 +55,8 @@ def history():
         if action == "rollback":
             rollbacks += 1
             while active and active[-1]["version"] != event["version"]:
-                active.pop()
+                withdrawn = active.pop()
+                candidates[withdrawn["id"]].update(status="ROLLED_BACK", rollback=event)
             check((active[-1]["version"] if active else 0) == event["version"], "回退目标不是祖先版本")
             continue
         cid = event["id"]
@@ -155,6 +156,20 @@ def propose(data, records, state):
     else:
         check(all(g in records and records[g][0]["kind"] == "gku" for g in content.get("gkus", [])),
               "经验引用未知知识")
+    from . import duplicates
+    for other in state["candidates"].values():
+        if (other["status"] in ("CANDIDATE", "VALIDATED", "APPROVED") and other["kind"] == kind
+                and other["parent_version"] == state["current_version"]):
+            check(duplicates.normalized(c["title"]) != duplicates.normalized(other["title"])
+                  and not (c["content"] == other["content"] and key == other.get("target_gku_id")),
+                  f"存在重复在审提案 {other['id']}")
+    related = [(other, body.get("title") or body.get("name") or other)
+               for other, (row, body) in records.items() if row["kind"] == kind and other != key]
+    c["conflicts"].extend(duplicates.warnings(c["title"], related))
+    field = "principle" if kind == "gku" else "fix"
+    if isinstance(content.get(field), str):
+        claims = ((k, body.get(field)) for k, (row, body) in records.items() if row["kind"] == kind)
+        c["conflicts"].extend(duplicates.claim_warnings(content[field], claims))
     title = set(c["title"].casefold().split())
     for other, (row, body) in records.items():
         if row["kind"] != kind or other == key:
@@ -281,6 +296,17 @@ def handle(args, roots):
         return dict(current_version=state["current_version"], versions=state["versions"] + 1,
                     rollbacks=state["rollbacks"], candidates=dict(Counter(c["status"] for c in items.values())),
                     stale_knowledge=len(stale), upstream_version=original["current_version"])
+    from . import relations
+    with closing(index.snapshot()) as db:
+        concepts = {r[0] for r in db.execute("SELECT end FROM edges WHERE source='gkd' AND relation='requires' "
+                                           "AND end LIKE 'CONCEPT:%'")}
+
+    def validate_links(candidate):
+        target = candidate.get("target_gku_id")
+        prior = records[target][1] if target in records else {}
+        body = dict(prior, **candidate["content"], id=target)
+        list(relations.links(body, records, candidate["kind"], concepts))
+
     event = dict(action=action, parent=state["last"], utc=datetime.now(timezone.utc).isoformat())
     check(digest(workspace.read(root, "registry/sources.json")) == m["inputs"]["gkd"]["registry/sources.json"],
           "来源登记已有变化，请先核对并重建索引")
@@ -288,12 +314,21 @@ def handle(args, roots):
         check(args.actor.strip(), "需要操作人")
         event.update(actor=args.actor.strip(), comment=args.comment)
     if action == "rollback":
+        if getattr(args, "candidate_id", None):
+            check(state["active"] and state["active"][-1]["id"] == args.candidate_id, "只能回退最新生效提案")
         ancestors = [0] + [e["version"] for e in state["active"][:-1]]
         version = args.to_version if args.to_version is not None else ancestors[-1]
         check(state["active"] and version in ancestors, "只能回退至祖先版本")
         event.update(version=version, status="ROLLED_BACK")
     elif action == "propose":
-        c = propose(json.loads(args.file.read_bytes()), records, state)
+        from migration.datasets import unique
+        proposal = json.loads(args.file.read_bytes(), object_pairs_hook=unique)
+        if hasattr(args, "expected_kind"):
+            check(isinstance(proposal, dict) and proposal.get("kind", args.expected_kind) == args.expected_kind,
+                  "提案类型与命令不一致")
+            proposal["kind"] = args.expected_kind
+        c = propose(proposal, records, state)
+        validate_links(c)
         check(all(p in m["inputs"]["gkd"] for p in c["evidence"]),
               "需要可随工作区交付的 GKD 证据文件")
         c.update(proof=proof(c, root, records), parent_version=state["current_version"])
@@ -304,6 +339,7 @@ def handle(args, roots):
         c = items[args.candidate_id]
         event.update(id=c["id"])
         check(c["parent_version"] == state["current_version"], "提案基线已变化，请重新提案")
+        validate_links(c)
         evolution_types.validate(c, records)
         check(c["proof"] == proof(c, root, records), "证据或来源发生变化")
         if action == "validate":
@@ -332,7 +368,7 @@ def handle(args, roots):
         tmp.write_bytes(raw)
     if action in ("promote", "rollback"):
         try:
-            index.rebuild(roots, expected=m["domains"])
+            index.rebuild(roots, expected=m["domains"], evolving=True)
         except Exception:
             if path.read_bytes() == raw:
                 path.unlink()

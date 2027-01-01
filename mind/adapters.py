@@ -119,6 +119,19 @@ def resolve(db, args, root):
         result = json.loads(proc.stdout)
     check(result is not None, "未找到知识单元")
     check(result.get("rows", True), "没有匹配的算法候选")
+    if args.cmd == "knowledge" and args.action == "search" and not args.level:
+        for key, raw in db.execute("SELECT id,data FROM docs WHERE source='mind' ORDER BY id"):
+            body = json.loads(raw)
+            if body["kind"] != "concept" or (args.course and args.course not in body["courses"]):
+                continue
+            if args.domain and body["domain"].upper() != args.domain:
+                continue
+            if all(q.casefold() in raw.decode().casefold() for q in args.queries):
+                result["hits"].append(dict(source="mind", **body))
+        if args.limit:
+            result["hits"] = result["hits"][:args.limit]
+        if any(hit["source"] == "mind" for hit in result["hits"]):
+            return dict(result, resolver_version=revision, scope="GKD + Graphics Mind")
     return dict(result, resolver_version=revision, scope="GKD")
 
 

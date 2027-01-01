@@ -61,7 +61,9 @@ def reference(db, version):
         tables[group].append(f"| {source} | [{cell(key)}]({filename}) | {kind} | {cell(title)} |")
     tables["sources"] = sources
     graph = ["# 图谱摘要", ""]
-    for source in ("gif", "gkd"):
+    for source in ("gif", "gkd", "mind"):
+        if source == "mind" and not db.execute("SELECT 1 FROM docs WHERE source=?",(source,)).fetchone():
+            continue
         edges = db.execute("SELECT start,relation FROM edges WHERE source=?", (source,)).fetchall()
         graph.extend([f"## {source} · {len(edges)} 条关系", ""])
         counts["edges"] += len(edges)
@@ -89,7 +91,7 @@ def generate(roots, summary=None, scores=None):
         sources = library.sources(db, SimpleNamespace(action="verify", key=None))
         docs, counts = reference(db, m["version"])
     check(counts["knowledge"] == summary["knowledge"] and counts["edges"] == summary["edges"]
-          and counts["sources"] == sources["gif"]["entries"] + sources["gkd"]["sources_total"]
+          and counts["sources"] == sources["gif"]["entries"] + sources["gkd"]["sources_total"] + sources.get("mind", {}).get("entries", 0)
           and counts["engines"] == m["counts"]["gif"]["library"]["engine"], "文档覆盖不全")
     from .review import statuses, blocked
     reviews = statuses(m)

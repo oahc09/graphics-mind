@@ -49,6 +49,12 @@ class EvolutionTypes(unittest.TestCase):
                 before = self.cli("knowledge", "get", target)["primary"] if target else None
                 bad = dict(data["verification"])
                 if kind == "theory":
+                    new = self.cli("ingest", "template", "knowledge")["template"]
+                    new.update(data, target_gku_id="GKU-RASTER-9999", content=new["content"])
+                    new["content"].update(name="Area", question="Why?", principle="Ratio", algorithm="Divide",
+                                          assumptions=["nonzero area"], derivation="A/A", courses=["GAMES-MISSING"])
+                    path.write_text(json.dumps(new), encoding="utf8")
+                    self.assertIn("未登记课程", self.cli("ingest", "knowledge", str(path), fail=True)["error"])
                     bad.pop("assumptions")
                 elif kind == "algorithm":
                     bad["reference"] = "historical"
@@ -57,16 +63,17 @@ class EvolutionTypes(unittest.TestCase):
                 path.write_text(json.dumps(dict(data, verification=bad)), encoding="utf8")
                 self.cli("evolution", "propose", str(path), fail=True)
                 path.write_text(json.dumps(data), encoding="utf8")
-                cid = self.cli("evolution", "propose", str(path))["id"]
-                result = self.cli("evolution", "validate", cid)["regression"]
+                entry = "experience" if kind == "experience" else "knowledge"
+                cid = self.cli("ingest", entry, str(path))["id"]
+                result = self.cli("ingest", "validate", cid)["regression"]
                 self.assertEqual(result["type"], kind)
                 if kind == "algorithm":
                     self.assertLessEqual(result["comparison"]["observed_error"], 1e-9)
-                review = ("evolution", "review", cid, "--approve", "--comment", "Simulated independent check, fixture only",
+                review = ("ingest", "review", cid, "--approve", "--comment", "Simulated independent check, fixture only",
                           "--reviewer")
                 self.cli(*review, "TEST-PROPOSER", fail=True)
                 self.cli(*review, "test-reviewer")
-                promote = ("evolution", "promote", cid, "--actor", "test-editor")
+                promote = ("ingest", "publish", cid, "--actor", "test-editor", "--comment", "fixture")
                 proof = root / data["evidence"][0]
                 original = proof.read_bytes()
                 proof.write_bytes(original + b" ")
@@ -77,7 +84,8 @@ class EvolutionTypes(unittest.TestCase):
                 active = self.cli("knowledge", "get", key)["primary"]["data"]
                 self.assertEqual(active["evolution"]["verification"], data["verification"])
                 self.assertEqual(active["evolution"]["version"], version)
-                self.assertEqual(self.cli("evolution", "rollback", "--actor", "test-editor")["version"], 0)
+                self.assertEqual(self.cli("ingest", "rollback", cid, "--actor", "test-editor", "--comment", "fixture")["version"], 0)
+                self.assertEqual(self.cli("ingest", "show", cid)["status"], "ROLLED_BACK")
                 if before:
                     self.assertEqual(self.cli("knowledge", "get", key)["primary"], before)
                 else:

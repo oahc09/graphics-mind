@@ -26,6 +26,8 @@ def parser():
     from . import learning
     learning.parser(cmds)
     evolution.parser(cmds)
+    from . import ingest
+    ingest.parser(cmds)
     capability = cmds.add_parser("capability")
     capability.add_argument("action", choices=["run"])
     capability.add_argument("--json", action="store_true")
@@ -145,7 +147,31 @@ def parser():
     return p
 
 
+def writes_workspace(args):
+    action = getattr(args, "action", None)
+    if args.cmd in ("ingest", "evolution"):
+        return action not in ("template", "draft", "list", "show", "status", "stale")
+    if args.cmd in ("domain", "review", "pipeline", "workspace"):
+        return action not in ("status", "diff", "tasks", "verify", "evidence")
+    return (args.cmd in ("index", "runtime", "skill", "report")
+            or (args.cmd == "benchmark" and action == "run" and args.gpu)
+            or getattr(args, "save", False))
+
+
 def run(args):
+    if (not getattr(args, "demo", False) and not (index.HOME / "offline.json").is_file()
+            and writes_workspace(args)):
+        index.DB.parent.mkdir(exist_ok=True)
+        with closing(sqlite3.connect(index.DB.with_name("workspace.lock.sqlite"), timeout=0)) as lock:
+            try:
+                lock.execute("BEGIN IMMEDIATE")
+            except sqlite3.OperationalError as exc:
+                raise ValueError("工作区正在写入或无法加锁，请稍后重试") from exc
+            return dispatch(args)
+    return dispatch(args)
+
+
+def dispatch(args):
     roots = DEFAULTS.copy()
     offline = (index.HOME / "offline.json").is_file()
     if args.cmd == "learn":
@@ -186,6 +212,9 @@ def run(args):
         check(not (args.cmd == "research" and args.action == "run"), "离线技能只读")
         check(args.cmd in ("doctor", "knowledge", "algorithm", "graph", "assist", "diagnose", "decision", "recommend", "lab", "adapter", *LIBRARY),
               "离线副本仅支持只读查询")
+    elif args.cmd == "ingest":
+        from . import ingest
+        return ingest.manage(args, roots)
     elif args.cmd == "evolution":
         return evolution.manage(args, roots)
     elif args.cmd == "capability":
@@ -391,6 +420,9 @@ def run(args):
             check(not filtered or args.action == "search", "筛选参数只适用于知识检索")
             limit = getattr(args, "limit", None)
             check(limit is None or args.action == "search" and 1 <= limit <= 5000, "检索 limit 在 1 至 5000 之间")
+            if args.action == "dependencies" and args.queries[0].upper().removeprefix("MIND:").startswith("GM-K-"):
+                result.update(index.trace(db, args.queries[0], args.depth, "requires", "out"))
+                return result
             if filtered or args.action in ("dependencies", "candidates") or (
                     args.cmd == "algorithm" and args.action == "search"):
                 from .adapters import resolve
